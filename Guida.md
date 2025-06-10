@@ -36,7 +36,7 @@
 
 	* #### [Bitsandbytes](#my-bitsandbytes)
 
-	* #### [AWQ](#my-awq)
+	* #### [AutoAWQ](#my-autoawq)
 	
 	* #### [GPTQModel](#my-gptqmodel)
 
@@ -685,7 +685,7 @@ make -j$(nproc) \
 
 Per aggiornare la libreria purtroppo è necessario eliminare la cartella e ripetere la procedura da capo.
 
-### <a id="my-awq">AWQ</a>
+### <a id="my-autoawq">AutoAWQ</a>
 
 **Presuppone che tu abbia seguito**:
 
