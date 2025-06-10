@@ -46,7 +46,7 @@
 
 	* #### [FBGEMM](#my-fbgemm)
 
-        * #### [torchao](#my-torchao)
+	* #### [torchao](#my-torchao)
 
 	* #### [ExLlamaV2](#my-exllamav2)
 
