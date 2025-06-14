@@ -1,1 +1,4 @@
-Welcome to the Guida-AMD-HIP-ROCm wiki!
+Welcome to AMD HIP/ROCm wiki!
+
+[Linux]()
+[Windows]()
