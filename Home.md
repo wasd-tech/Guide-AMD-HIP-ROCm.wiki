@@ -1,4 +1,5 @@
 Welcome to AMD HIP/ROCm wiki!
 
-[Linux]()
-[Windows]()
+[[Linux|Guide]]
+
+[[Windows|Windows]]
