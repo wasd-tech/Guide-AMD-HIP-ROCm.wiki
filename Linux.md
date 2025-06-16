@@ -1287,7 +1287,7 @@ Cloniamo la repository principale e quella secondaria:
 
 ```
 git clone https://github.com/wasd-tech/fluxgym-rocm \
-&& cd fluxgym \
+&& cd fluxgym-rocm \
 && git clone -b sd3 https://github.com/wasd-tech/sd-scripts-rocm.git sd-scripts
 ```
 
