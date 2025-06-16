@@ -1209,7 +1209,7 @@ Teoricamente è possibile installare axolotl con l'argomento flash-attn dopo ave
 git clone https://github.com/axolotl-ai-cloud/axolotl \
 && cd axolotl \
 && pip install packaging ninja \
-&& pip install --no-build-isolation -e .[,deepspeed]
+&& pip install --no-build-isolation -e .[deepspeed]
 ```
 
 Fatto ciò installiamo Bitsandbytes in [questo modo](#my-bitsandbytes) e flash-attention in [questo modo](#my-flashattention) per farlo funzionare su schede AMD.
