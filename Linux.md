@@ -1311,6 +1311,11 @@ Infine installiamo PyTorch sovrascrivendo la versione troppo vecchia usata dal p
 pip install --pre torch torchvision torchaudio --index-url https://download.pytorch.org/whl/nightly/rocm6.4
 ```
 
+Per eseguire fluxgym:
+```
+python app.py
+```
+
 ### <a id="my-unsloth">Unsloth</a>
 
 Purtroppo non funziona, vedi [xformers](#my-xformers)
