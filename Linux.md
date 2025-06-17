@@ -478,7 +478,8 @@ conda activate py312
 Installiamo alcuni pacchetti obbligatori:
 
 ```
-pip install -r requirements/rocm.txt
+pip install "numpy<2" \
+&& pip install -r requirements/rocm.txt
 ```
 
 
