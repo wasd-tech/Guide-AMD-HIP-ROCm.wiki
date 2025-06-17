@@ -1192,7 +1192,7 @@ git clone --depth 1 https://github.com/hiyouga/LLaMA-Factory.git \
 
 **È fortemente consigliato creare un ambiente virtuale appositamente per axolotl**
 
-**Se si ha voglia di sperimentare ho forkato il progetto per renderlo più ROCm-friendly, si può trovare [qui](https://github.com/wasd-tech/axolotl-rocm)*
+**Se si ha voglia di sperimentare ho forkato il progetto per renderlo più ROCm-friendly, si può trovare [qui](https://github.com/wasd-tech/axolotl-rocm)**
 
 Iniziamo entrando nell'ambiente virtuale:
 
