@@ -353,7 +353,7 @@ HIPCXX="$(hipconfig -l)/clang" HIP_PATH="$(hipconfig -R)" \
 
 ```
 HIPCXX="$(hipconfig -l)/clang" HIP_PATH="$(hipconfig -R)" \
-  cmake -S . -B build -DGGML_HIP=ON -DLLAMA_CURL=OFF -DGGML_HIP_ROCWMMA_FATTN=ON -DAMDGPU_TARGETS=gfx1201 -DCMAKE_BUILD_TYPE=Release \
+  cmake -S . -B build -DGGML_HIP=ON -DLLAMA_CURL=OFF -DGGML_HIP_ROCWMMA_FATTN=ON -DAMDGPU_TARGETS=gfx1201 -DGGML_HIP_FORCE_ROCWMMA_FATTN_GFX12=ON -DCMAKE_BUILD_TYPE=Release \
   && cmake --build build --config Release -- -j$(nproc)
 ```
 
@@ -361,7 +361,7 @@ HIPCXX="$(hipconfig -l)/clang" HIP_PATH="$(hipconfig -R)" \
 
 ```
 HIPCXX="$(hipconfig -l)/clang" HIP_PATH="$(hipconfig -R)" \
-  cmake -S . -B build -DGGML_HIP=ON -DLLAMA_CURL=OFF -DGGML_HIP_ROCWMMA_FATTN=ON -DAMDGPU_TARGETS=gfx1200 -DCMAKE_BUILD_TYPE=Release \
+  cmake -S . -B build -DGGML_HIP=ON -DLLAMA_CURL=OFF -DGGML_HIP_ROCWMMA_FATTN=ON -DGGML_HIP_FORCE_ROCWMMA_FATTN_GFX12=ON -DAMDGPU_TARGETS=gfx1200 -DCMAKE_BUILD_TYPE=Release \
   && cmake --build build --config Release -- -j$(nproc)
 ```
 
@@ -412,13 +412,13 @@ make LLAMA_HIPBLAS=1 GPU_TARGETS=gfx1100 -j$(nproc)
 * Se si utilizza una 9070:
 
 ```
-make LLAMA_HIPBLAS=1 GPU_TARGETS=gfx1201 -j$(nproc)
+make LLAMA_HIPBLAS=1 GPU_TARGETS=gfx1201 GGML_HIP_FORCE_ROCWMMA_FATTN_GFX12=ON -j$(nproc)
 ```
 
 * Se si utilizza una 9060:
 
 ```
-make LLAMA_HIPBLAS=1 GPU_TARGETS=gfx1200 -j$(nproc)
+make LLAMA_HIPBLAS=1 GPU_TARGETS=gfx1200 GGML_HIP_FORCE_ROCWMMA_FATTN_GFX12=ON -j$(nproc)
 ```
 
 
@@ -604,14 +604,16 @@ pip install -r requirements.txt
 Per eseguire ComfyUI:
 
 ```
-python main.py --use-pytorch-cross-attention
+python main.py
 ```
 
 Come per Stable Diffusion web UI si può provare ad utilizzare flash attention con triton per migliori performance. Se ci sono problemi tornare al comando precedente:
 
 ```
-TORCH_ROCM_AOTRITON_ENABLE_EXPERIMENTAL=1 python main.py --use-pytorch-cross-attention
+TORCH_ROCM_AOTRITON_ENABLE_EXPERIMENTAL=1 python main.py
 ```
+
+È possibile velocizzare tutto a scapito di un maggiore consumo di vram utilizzando `--use-pytorch-cross-attention` dopo `main.py`. è anche possibile utilizzare flash-attention per un consumo ridotto di vram utilizzando `--use-flash-attention` installato in [questo modo](#my-flashattention)
 
 Per aggiornare ComfyUI eseguire il seguente comando con un terminale aperto nella cartella ComfyUI:
 
