@@ -406,19 +406,19 @@ make LLAMA_HIPBLAS=1 GPU_TARGETS=gfx1030 -j$(nproc)
 * Se si utilizza una 7000/rdna3:
 
 ```
-make LLAMA_HIPBLAS=1 LLAMA_ALLOW_WMMA=1 GPU_TARGETS=gfx1100 -j$(nproc)
+make LLAMA_HIPBLAS=1 GPU_TARGETS=gfx1100 -j$(nproc)
 ```
 
 * Se si utilizza una 9070:
 
 ```
-make LLAMA_HIPBLAS=1 LLAMA_ALLOW_WMMA=1 GPU_TARGETS=gfx1201 -j$(nproc)
+make LLAMA_HIPBLAS=1 GPU_TARGETS=gfx1201 -j$(nproc)
 ```
 
 * Se si utilizza una 9060:
 
 ```
-make LLAMA_HIPBLAS=1 LLAMA_ALLOW_WMMA=1 GPU_TARGETS=gfx1200-j$(nproc)
+make LLAMA_HIPBLAS=1 GPU_TARGETS=gfx1200-j$(nproc)
 ```
 
 
