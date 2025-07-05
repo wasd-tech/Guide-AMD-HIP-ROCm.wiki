@@ -125,7 +125,7 @@ Quanto segue è una sorta di spiegazione più o meno dettagliata di alcuni coman
 
 Il comando `cd` serve per navigare tra le cartelle: `cd [nome cartella]`, es: `cd llama.cpp` per entrare nella cartella mentre `cd ..` per andare nella cartella che contiene quella in cui ti trovi. Si può usare anche con il percorso completo della cartella `cd [percorso cartella]`, es: `cd /home/mario/llama.cpp`. Per avere il percorso completo di una cartella: tasto destro sulla cartella in questione e cliccare "copia posizione".
 
-il comando `git clone` clona la così detta repository da internet per poterla utilizzare sul proprio pc mentre il comando 'git pull' aggiorna la repository locale alla versione madre che utilizza lo sviluppatore. Le repositories non sono altro che un insieme di file in cui si trovano programmi, librerie, etc.
+il comando `git clone` clona la così detta repository da internet per poterla utilizzare sul proprio pc mentre il comando `git pull` aggiorna la repository locale alla versione madre che utilizza lo sviluppatore. Le repositories non sono altro che un insieme di file in cui si trovano programmi, librerie, etc.
 
 I comandi `cmake` e `make` sono fondamentali perchè compilano il programma per farlo funzionare sul tuo computer. In parole povere se questi comandi restituiscono errore durante la compilazione non potrai utilizzare il programma.
 
