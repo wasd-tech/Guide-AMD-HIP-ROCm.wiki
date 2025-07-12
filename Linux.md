@@ -1385,6 +1385,7 @@ python app.py
 
 ### <a id="my-unsloth">Unsloth</a>
 
+Work in progress:
 https://github.com/unslothai/unsloth/pull/2520
 
 ### <a id="my-link-utili">Link utili</a>
