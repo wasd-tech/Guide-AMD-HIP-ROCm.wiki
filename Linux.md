@@ -1385,7 +1385,7 @@ python app.py
 
 ### <a id="my-unsloth">Unsloth</a>
 
-Purtroppo non funziona, vedi [xformers](#my-xformers)
+https://github.com/unslothai/unsloth/pull/2520
 
 ### <a id="my-link-utili">Link utili</a>
 
