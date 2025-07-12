@@ -613,7 +613,7 @@ Come per Stable Diffusion web UI si può provare ad utilizzare flash attention c
 TORCH_ROCM_AOTRITON_ENABLE_EXPERIMENTAL=1 python main.py
 ```
 
-È possibile velocizzare tutto a scapito di un maggiore consumo di vram utilizzando `--use-pytorch-cross-attention` dopo `main.py`. è anche possibile utilizzare flash-attention per un consumo ridotto di vram utilizzando `--use-flash-attention` installato in [questo modo](#my-flashattention)
+È possibile velocizzare tutto a scapito di un maggiore consumo di vram utilizzando `--use-pytorch-cross-attention` dopo `main.py`. È anche possibile utilizzare flash-attention per un consumo ridotto di vram utilizzando `--use-flash-attention` installato in [questo modo](#my-flashattention)
 
 Per aggiornare ComfyUI eseguire il seguente comando con un terminale aperto nella cartella ComfyUI:
 
