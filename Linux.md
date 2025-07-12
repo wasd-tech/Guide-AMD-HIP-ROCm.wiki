@@ -32,6 +32,8 @@
 	
 	* #### [ComfyUI](#my-comfyui)
 
+	* #### [Wan2GP](#my-wan2gp)
+
 * ### Quantizzazione
 
 	* #### [Bitsandbytes](#my-bitsandbytes)
@@ -384,15 +386,20 @@ Aprire il terminale ed eseguire i seguenti comandi, verrà creata la cartella ko
 
 ```
 git clone https://github.com/LostRuins/koboldcpp.git \
-&& cd koboldcpp \
-&& sudo dnf install -y python3.12-tkinter \
-&& pip3.12 install --no-input customtkinter
+&& cd koboldcpp
 ```
 
 Entriamo nel container almalinux-rocm:
 
 ```
 distrobox enter almalinux-rocm
+```
+
+Installiamo alcuni pacchetti aggiuntivi di python:
+
+```
+sudo dnf install -y python3.12-tkinter \
+&& pip3.12 install --no-input customtkinter
 ```
 
 Adesso bisogna compilarlo, nello specifico (potrebbero apparire scritte di avviso riguardo la compilazione ma si possono ignorare tutti. L'unico avviso importante è quello di errore in caso di problemi che verrà riportato al completamento della compilazione):
@@ -550,7 +557,7 @@ Per eseguire stable-diffusion-webui:
 python launch.py
 ```
 
-Se funzionava tutto con il comando precedente prova con questo che utilizza un'implementazione di flash attention tramite triton. Se non stai capendo quello che sto dicendo flash attention **in teoria** migliora le performance e riduce il carico sulla memoria della scheda video. Dico in teoria perché su AMD potrebbe: o non funzionare, funzionare in parte oppure funzionare appieno. Sulla mia RX 9070 XT funziona completamente ma essendo una funzione sperimentale potrebbe dare problemi.
+Se funzionava tutto con il comando precedente prova con questo che utilizza una flag che potrebbe migliorare le prestazioni. Ovviamente se ci sono problemi si può tornare al comando precedente.
 
 ```
 TORCH_ROCM_AOTRITON_ENABLE_EXPERIMENTAL=1 python launch.py
@@ -607,7 +614,7 @@ Per eseguire ComfyUI:
 python main.py
 ```
 
-Come per Stable Diffusion web UI si può provare ad utilizzare flash attention con triton per migliori performance. Se ci sono problemi tornare al comando precedente:
+Come per Stable Diffusion web UI si può provare ad utilizzare la seguente flag per migliori performance. Se ci sono problemi tornare al comando precedente:
 
 ```
 TORCH_ROCM_AOTRITON_ENABLE_EXPERIMENTAL=1 python main.py
@@ -616,6 +623,61 @@ TORCH_ROCM_AOTRITON_ENABLE_EXPERIMENTAL=1 python main.py
 È possibile velocizzare tutto a scapito di un maggiore consumo di vram utilizzando `--use-pytorch-cross-attention` dopo `main.py`. È anche possibile utilizzare flash-attention per un consumo ridotto di vram utilizzando `--use-flash-attention` installato in [questo modo](#my-flashattention)
 
 Per aggiornare ComfyUI eseguire il seguente comando con un terminale aperto nella cartella ComfyUI:
+
+```
+git pull
+```
+
+E ripetere i comandi riguardo l'installazione.
+
+### <a id="my-Wan2GP">Wan2GP</a>
+
+**Presuppone che tu abbia seguito**:
+
+* [Creazione dell'ambiente tramite distrobox](#my-creazione-dell'ambiente-tramite-distrobox)
+
+* [Setup di pytorch nel container](#my-setup-pytorch-nel-container)
+
+Cloniamo la repository da Github, verrà creata la cartella Wan2GP:
+
+```
+git clone https://github.com/deepbeepmeep/Wan2GP
+```
+
+Navigiamo nella cartella:
+
+```
+cd Wan2GP
+```
+
+Entriamo nel container almalinux-rocm e attiviamo l'ambiente virtuale creato prima con pytorch installato. La guida mostra i comandi con il generico ambiente virtuale py312 (quello creato durante l'installazione di PyTorch) ma consiglio di creare specifici ambienti virtuali per ogni programma:
+
+```
+# Da eseguire in ordine uno alla volta
+
+# Ovviamente entriamo nel container almalinux-rocm
+distrobox enter almalinux-rocm
+
+# e attiviamo l'ambiente virtuale py312
+conda activate py312
+
+# Installiamo le dipendenze
+pip install -r requirements.txt
+```
+
+Per eseguire Wan2GP:
+
+```
+python wgp.py
+```
+
+Come per ComfyUI si può provare ad utilizzare la seguente flag per migliori performance. Se ci sono problemi tornare al comando precedente:
+
+```
+TORCH_ROCM_AOTRITON_ENABLE_EXPERIMENTAL=1 python wgp.py
+```
+
+Per aggiornare Wan2GP eseguire il seguente comando con un terminale aperto nella cartella Wan2GP:
 
 ```
 git pull
