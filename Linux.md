@@ -31,6 +31,8 @@
 	* #### [Stable Diffusion web UI](#my-stable-diffusion-web-ui)
 	
 	* #### [ComfyUI](#my-comfyui)
+	
+	* #### [SwarmUI](#my-swarmui)
 
 	* #### [Wan2GP](#my-wan2gp)
 
@@ -629,6 +631,56 @@ git pull
 ```
 
 E ripetere i comandi riguardo l'installazione.
+
+### <a id="my-swarmui">SwarmUI</a>
+
+**Presuppone che tu abbia seguito**:
+
+* [Creazione dell'ambiente tramite distrobox](#my-creazione-dell'ambiente-tramite-distrobox)
+
+Cloniamo la repository da Github, verrà creata la cartella SwarmUI:
+
+```
+git clone https://github.com/mcmonkeyprojects/SwarmUI
+```
+
+Navigiamo nella cartella:
+
+```
+cd SwarmUI
+```
+
+Entriamo nel container almalinux-rocm e attiviamo l'ambiente virtuale creato prima con pytorch installato. La guida mostra i comandi con il generico ambiente virtuale py312 (quello creato durante l'installazione di PyTorch) ma consiglio di creare specifici ambienti virtuali per ogni programma:
+
+```
+# Da eseguire in ordine uno alla volta
+
+# Ovviamente entriamo nel container almalinux-rocm
+distrobox enter almalinux-rocm
+
+# Installiamo le dipendenze
+sudo dnf install -y dotnet-sdk-8.0
+```
+
+Per eseguire SwarmUI:
+
+```
+./launch-linux.sh
+```
+
+Seguirà una installazione guidata. Basta seguire i semplici passaggi indicando che si sta utilizzando una gpu AMD e tutto verrà configurato automaticamente.
+
+Come per Stable Diffusion web UI si può provare ad utilizzare la seguente flag per migliori performance. Se ci sono problemi tornare al comando precedente:
+
+```
+TORCH_ROCM_AOTRITON_ENABLE_EXPERIMENTAL=1 ./launch-linux.sh
+```
+
+Per aggiornare SwarmUI eseguire il seguente comando con un terminale aperto nella cartella SwarmUI e aggiornare anche internamente l'app una volta avviata nelle sue impostazioni:
+
+```
+git pull
+```
 
 ### <a id="my-wan2gp">Wan2GP</a>
 
