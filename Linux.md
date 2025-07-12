@@ -630,7 +630,7 @@ git pull
 
 E ripetere i comandi riguardo l'installazione.
 
-### <a id="my-Wan2GP">Wan2GP</a>
+### <a id="my-wan2gp">Wan2GP</a>
 
 **Presuppone che tu abbia seguito**:
 
