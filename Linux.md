@@ -188,7 +188,7 @@ creato. Non spiegherò i singoli passaggi ma farò un breve riassunto:
 # I comandi nelle sezioni vanno inseriti tutti insieme, tranne se specificato diversamente
 sudo dnf install -y --nogpgcheck https://dl.fedoraproject.org/pub/epel/epel-release-latest-$(rpm -E %rhel).noarch.rpm \
 && sudo dnf install -y --nogpgcheck https://mirrors.rpmfusion.org/free/el/rpmfusion-free-release-$(rpm -E %rhel).noarch.rpm https://mirrors.rpmfusion.org/nonfree/el/rpmfusion-nonfree-release-$(rpm -E %rhel).noarch.rpm \
-&& sudo dnf install -y git git-lfs ffmpeg conda bash-completion cmake ccache make gcc-toolset-9*
+&& sudo dnf install -y git git-lfs ffmpeg conda bash-completion cmake make gcc-toolset-9*
 ```
 
 Fatto! Non ci resta altro che entrare nel dettaglio per configurazioni specifiche per ogni famiglia di schede video. Il passaggio successivo è quello di inserire alcuni parametri in un file chiamato .bashrc nella cartella con il vostro nome utente, detta cartella home. Per fare questo chiudiamo il terminale
