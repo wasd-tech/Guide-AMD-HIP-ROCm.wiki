@@ -1,6 +1,6 @@
 # Tutorial su come configurare un ambiente di sviluppo per eseguire programmi IA utilizzando ROCm
 
-# Aggiornerò la guida alla versione ROCm 7.0 appena tutti i programmi funzioneranno correttamente
+# Aggiornerò la guida alla versione ROCm 7.0 quando tutti i programmi funzioneranno correttamente
 
 ## Capitoli:
 
