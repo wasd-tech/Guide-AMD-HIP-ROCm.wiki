@@ -1,7 +1,5 @@
 # Tutorial su come configurare un ambiente di sviluppo per eseguire programmi IA utilizzando ROCm
 
-# Aggiornerò la guida alla versione ROCm 7.0 quando tutti i programmi funzioneranno correttamente
-
 ## Capitoli:
 
 * ### [Premessa](#my-premessa)
@@ -115,7 +113,7 @@ ROCm su linux e non su Windows, i passaggi qui utilizzati non funzioneranno su
 Windows.
 
 ### <a id="my-prerequisiti">Prerequisiti:</a>
-* Una scheda AMD (possibilmente una scheda appartenente alle seguenti generazioni: 6000(rdna2)/7000(rdna3)/9000(rdna4). Il supporto per le APU è in forte sviluppo in questo momento (ROCm6.4.1) e in teoria sono supportare e ci sono anche risultati per quanto riguarda le performance. Per maggiori informazioni vedere la sezione link utili. **Questa guida presuppone l'utilizzo di sistemi con una singola scheda video discreta, sistemi con più gpu discrete non sono mai stati testati da me ma con accorgimenti dovrebbero funzionare. Nel caso basta aprire un Issue e discuterne.**
+* Una scheda AMD (possibilmente una scheda appartenente alle seguenti generazioni: 6000(rdna2)/7000(rdna3)/9000(rdna4)). Il supporto per le APU è in forte sviluppo in questo momento (ROCm6.4.1) e in teoria sono supportare e ci sono anche risultati per quanto riguarda le performance. Per maggiori informazioni vedere la sezione link utili. **Questa guida presuppone l'utilizzo di sistemi con una singola scheda video discreta, sistemi con più gpu discrete non sono mai stati testati da me ma con accorgimenti dovrebbero funzionare. Nel caso basta aprire un Issue e discuterne.**
 * Un ssd per installare linux. Si può procedere in 2 modi:
 	* Ridimensionando il disco dove già è installato Windows.
 	* Comprando un altro ssd (consiglio un tera, minimo 500 gb)
@@ -167,11 +165,11 @@ crearlo da capo per ritornare ad un ambiente identico a quello consigliato da
 AMD; è possibile avere più versioni di ROCm differenti in sistemi differenti da
 testare in caso di problemi con versioni specifiche; è possibile installare ROCm su qualsiasi distribuzione Linux senza dover per forza installare Ubuntu o quelle supportate; aumenta la riproducibilità, cioè seguendo questa guida alla lettera la possibilità che qualcosa non funzioni solo a te e non ad altri è zero, quindi al contrario se funziona per una persona funziona per tutti. Il comando per creare il
 container è il seguente (per installare una differente versione di ROCm basta
-cambiare il numero della versione, in questo caso 6.4.1, con quello che volete,
+cambiare il numero della versione, in questo caso 7.0, con quello che volete,
 per esempio 6.3.3,):
 
 ```
-distrobox create -Y -i docker.io/rocm/dev-almalinux-8:6.4.1-complete -n almalinux-rocm
+distrobox create -Y -i docker.io/rocm/dev-almalinux-8:7.0-complete -n almalinux-rocm
 ```
 
 ed entriamo nel container appena creato chiamato almalinux-rocm:
@@ -184,13 +182,13 @@ Entriamo nel vivo del tutorial facendo un rapido setup del container appena
 creato. Non spiegherò i singoli passaggi ma farò un breve riassunto:
 
 * Aggiungiamo i repo rpm fusion
-* Installiamo git, miniconda, cmake, ccache, ffmpeg, make, bash-completition, gcc-toolset-9
+* Installiamo git, miniconda, cmake, ccache, ffmpeg, make, bash-completition, gcc-toolset-14
 
 ```
 # I comandi nelle sezioni vanno inseriti tutti insieme, tranne se specificato diversamente
 sudo dnf install -y --nogpgcheck https://dl.fedoraproject.org/pub/epel/epel-release-latest-$(rpm -E %rhel).noarch.rpm \
 && sudo dnf install -y --nogpgcheck https://mirrors.rpmfusion.org/free/el/rpmfusion-free-release-$(rpm -E %rhel).noarch.rpm https://mirrors.rpmfusion.org/nonfree/el/rpmfusion-nonfree-release-$(rpm -E %rhel).noarch.rpm \
-&& sudo dnf install -y git git-lfs ffmpeg conda bash-completion cmake make python3.12-devel gcc-toolset-9*
+&& sudo dnf install -y git git-lfs ffmpeg conda bash-completion cmake make python3.12-devel gcc-toolset-14
 ```
 
 Fatto! Non ci resta altro che entrare nel dettaglio per configurazioni specifiche per ogni famiglia di schede video. Il passaggio successivo è quello di inserire alcuni parametri in un file chiamato .bashrc nella cartella con il vostro nome utente, detta cartella home. Per fare questo chiudiamo il terminale
@@ -229,7 +227,7 @@ export HSA_OVERRIDE_GFX_VERSION=11.0.0
 
 Una volta inseriti per chiudere e salvare il file basta cliccare ctrl+c e successivamente premere s ed infine invio, come suggerito in basso dal programma stesso.
 
-Se si utilizza una 9000/rdna4 c'è da fare un altro passaggio perchè purtroppo, almeno nella versione 6.4.1 di ROCm, la libreria ROCWMMA non funziona quindi è necessario installarla a mano.
+Se si utilizza una 9000/rdna4 e una versione ri ROCm inferiore alla 7 c'è da fare un altro passaggio perchè purtroppo, la libreria rocWMMA non funziona quindi è necessario installarla a mano.
 
 Entriamo nel container almalinux-rocm:
 
@@ -287,8 +285,15 @@ Ed attiviamolo:
 conda activate py312
 ```
 
-Fatto ciò installiamo pytorch. Potete visitare il [sito ufficiale](https://pytorch.org/get-started/locally) di pytorch e seguendo la tabella instrallare i pacchetti con il comando consigliato. Nello specifico consiglio sempre di prenderli dalla versione nightly, a meno che non stiate utilizzando una versione particolamente vecchia di ROCm, perchè anche se potenzialmente meno stabili secondo il sito sono anche quelli più aggiornati e per esperienza funzionano sempre meglio. Ad oggi (ROCm6.4.1) il comando da eseguire è il seguente (Ovviamente cerca di abbinare la versione di ROCm nel comando seguente con la versione installata nel container, se non presente scaricare l'ultima versione nightly disponibile. Controllare il sito ufficiale per le versioni disponibili):
+Fatto ciò installiamo pytorch. Potete visitare il [sito ufficiale](https://pytorch.org/get-started/locally) di pytorch e seguendo la tabella instrallare i pacchetti con il comando consigliato. Nello specifico consiglio sempre di prenderli dalla versione nightly, a meno che non stiate utilizzando una versione particolamente vecchia di ROCm, perchè anche se potenzialmente meno stabili secondo il sito sono anche quelli più aggiornati e per esperienza funzionano sempre meglio. Inoltre sono presenti delle versioni "ufficiali" di pytorch che fornisce direttamente AMD al [seguente link](https://repo.radeon.com/rocm/manylinux/) Per installare pytorch eseguire i seguenti comandi (Ovviamente cerca di abbinare la versione di ROCm nel comando seguente con la versione installata nel container, se non presente scaricare l'ultima versione nightly disponibile. Controllare il sito ufficiale per le versioni disponibili):
 
+Per ROCm 7.0
+```
+pip install --pre torch torchvision torchaudio -f https://repo.radeon.com/rocm/manylinux/rocm-rel-7.0/ \
+&& pip install triton
+```
+
+Per ROCm 6.4
 ```
 pip install --pre torch torchvision torchaudio --index-url https://download.pytorch.org/whl/nightly/rocm6.4 \
 && pip install triton
@@ -335,6 +340,11 @@ Entriamo nel container almalinux-rocm:
 
 ```
 distrobox enter almalinux-rocm
+```
+
+Attiviamo gcc-14
+```
+scl enable gcc-toolset-14 bash
 ```
 
 Adesso bisogna compilarlo, nello specifico (potrebbero apparire scritte di avviso riguardo la compilazione ma si possono ignorare tutti. L'unico avviso importante è quello di errore in caso di problemi che verrà riportato al completamento della compilazione):
@@ -406,6 +416,12 @@ sudo dnf install -y python3.12-tkinter \
 && pip3.12 install --no-input customtkinter
 ```
 
+Attiviamo gcc-14:
+
+```
+scl enable gcc-toolset-14 bash
+```
+
 Adesso bisogna compilarlo, nello specifico (potrebbero apparire scritte di avviso riguardo la compilazione ma si possono ignorare tutti. L'unico avviso importante è quello di errore in caso di problemi che verrà riportato al completamento della compilazione):
 
 * Se si utilizza una 6000/rdna2:
@@ -456,6 +472,8 @@ E ripetere le istruzioni per compilare il codice.
 
 ### <a id="my-vllm">vllm</a>
 
+**Non testato su ROCm 7.0**
+
 **Presuppone che tu abbia seguito**:
 
 * [Creazione dell'ambiente tramite distrobox](#my-creazione-dell-ambiente-tramite-distrobox)
@@ -479,8 +497,8 @@ Entriamo nel container almalinux-rocm e installiamo una versione differente di g
 # Ovviamente entriamo nel container almalinux-rocm
 distrobox enter almalinux-rocm
 
-# Riavviamo la shell per usare momentaneamente gcc-9 come compilatore di default
-scl enable gcc-toolset-9 bash
+# Riavviamo la shell per usare momentaneamente gcc-14 come compilatore di default
+scl enable gcc-toolset-14 bash
 
 # Attiviamo l'ambiente virtuale py312
 conda activate py312
@@ -636,9 +654,13 @@ E ripetere i comandi riguardo l'installazione.
 
 ### <a id="my-swarmui">SwarmUI</a>
 
+**SwarmUI utilizza combinazioni di versione di torch+ROCm arbitrarie, potrebbe essere necessario installare manualmente pytorch**
+
 **Presuppone che tu abbia seguito**:
 
 * [Creazione dell'ambiente tramite distrobox](#my-creazione-dell'ambiente-tramite-distrobox)
+
+
 
 Cloniamo la repository da Github, verrà creata la cartella SwarmUI:
 
@@ -741,6 +763,8 @@ E ripetere i comandi riguardo l'installazione.
 
 ### <a id="my-bitsandbytes">Bitsandbytes</a>
 
+**Non funziona su ROCm 7.0**
+
 **Presuppone che tu abbia seguito**:
 
 * [Creazione dell'ambiente tramite distrobox](#my-creazione-dell'ambiente-tramite-distrobox)
@@ -811,6 +835,8 @@ Per aggiornare la libreria purtroppo è necessario eliminare la cartella e ripet
 
 ### <a id="my-autoawq">AutoAWQ</a>
 
+**Non testato su ROCm 7.0**
+
 **Presuppone che tu abbia seguito**:
 
 * [Creazione dell'ambiente tramite distrobox](#my-creazione-dell-ambiente-tramite-distrobox)
@@ -831,6 +857,8 @@ pip install autoawq
 ```
 
 ### <a id="my-gptqmodel">GPTQModel</a>
+
+**Non testato su ROCm 7.0**
 
 **Presuppone che tu abbia seguito**:
 
@@ -854,6 +882,8 @@ pip install gptqmodel --no-build-isolation
 
 ### <a id="my-hqq">HQQ</a>
 
+**Non testato su ROCm 7.0**
+
 **Presuppone che tu abbia seguito**:
 
 * [Creazione dell'ambiente tramite distrobox](#my-creazione-dell-ambiente-tramite-distrobox)
@@ -874,6 +904,8 @@ pip install hqq
 ```
 
 ### <a id="my-compressed-tensors">compressed-tensors</a>
+
+**Non testato su ROCm 7.0**
 
 **Presuppone che tu abbia seguito**:
 
@@ -896,6 +928,8 @@ pip install compressed-tensors
 
 ### <a id="my-fbgemm">FBGEMM</a>
 
+**Non testato su ROCm 7.0**
+
 **Presuppone che tu abbia seguito**:
 
 * [Creazione dell'ambiente tramite distrobox](#my-creazione-dell-ambiente-tramite-distrobox)
@@ -917,6 +951,8 @@ pip install --pre fbgemm-gpu --index-url https://download.pytorch.org/whl/nightl
 
 ### <a id="my-torchao">torchao</a>
 
+**Non testato su ROCm 7.0**
+
 **Presuppone che tu abbia seguito**:
 
 * [Creazione dell'ambiente tramite distrobox](#my-creazione-dell-ambiente-tramite-distrobox)
@@ -937,6 +973,8 @@ pip install --pre torchao --index-url https://download.pytorch.org/whl/nightly/r
 ```
 
 ### <a id="my-exllamav2">ExLlamaV2</a>
+
+**Non testato su ROCm 7.0**
 
 **Presuppone che tu abbia seguito**:
 
@@ -969,6 +1007,8 @@ git clone https://github.com/turboderp/exllamav2 \
 ```
 
 ### <a id="my-mlc">MLC</a>
+
+**Non testato su ROCm 7.0**
 
 **Presuppone che tu abbia seguito**:
 
@@ -1026,6 +1066,8 @@ cmake .. && cmake --build . --parallel $(nproc) && cd ..
 
 ### <a id="my-llm-compressor">llm-compressor</a>
 
+**Non testato su ROCm 7.0**
+
 **Presuppone che tu abbia seguito**:
 
 * [Creazione dell'ambiente tramite distrobox](#my-creazione-dell-ambiente-tramite-distrobox)
@@ -1067,6 +1109,18 @@ conda activate py312
 
 Si possono installare sia il pacchetto per l'inferenza che per il training.
 
+* Inferenza ROCm 7.0:
+
+```
+pip install onnxruntime_rocm -f https://repo.radeon.com/rocm/manylinux/rocm-rel-7.0/
+```
+
+* Training ROCm 7.0:
+
+```
+pip install onnxruntime_training -f https://repo.radeon.com/rocm/manylinux/rocm-rel-7.0/
+```
+
 * Inferenza:
 
 ```
@@ -1101,6 +1155,18 @@ conda activate py312
 
 Si possono installare sia la versione base che nightly.
 
+* Base ROCm 7.0:
+
+```
+pip install tensorflow_rocm -f https://repo.radeon.com/rocm/manylinux/rocm-rel-7.0/
+```
+
+* Nightly ROCm 7.0:
+
+```
+pip install tf_nightly_rocm -f https://repo.radeon.com/rocm/manylinux/rocm-rel-7.0/
+```
+
 * Base:
 
 ```
@@ -1131,8 +1197,13 @@ distrobox enter almalinux-rocm
 
 # E attiviamo l'ambiente virtuale py312
 conda activate py312
+```
 
-# Infine installiamo i pacchetti
+* Installiamo i pacchetti per ROCm 7.0
+pip install jax[rocm]
+```
+
+* Installiamo i pacchetti per ROCm 6.4
 pip install \
 https://repo.radeon.com/rocm/manylinux/rocm-rel-6.4.1/jax-0.4.35-py3-none-any.whl \
 https://repo.radeon.com/rocm/manylinux/rocm-rel-6.4.1/jax_rocm60_pjrt-0.4.35-py3-none-manylinux_2_28_x86_64.whl \
@@ -1141,6 +1212,8 @@ https://repo.radeon.com/rocm/manylinux/rocm-rel-6.4.1/jaxlib-0.4.35-cp312-cp312-
 ```
 
 ### <a id="my-ctranslate2">CTranslate2</a>
+
+**Non testato su ROCm 7.0**
 
 **Presuppone che tu abbia seguito**:
 
@@ -1216,6 +1289,8 @@ I test vengono eseguiti correttamente come scritto nel file README ma non riesco
 
 ### <a id="my-flashattention">Flash Attention NON PROPRIO FUNZIONANTE</a>
 
+**Non testato su ROCm 7.0**
+
 **Presuppone che tu abbia seguito**:
 
 * [Creazione dell'ambiente tramite distrobox](#my-creazione-dell-ambiente-tramite-distrobox)
@@ -1258,6 +1333,8 @@ Per il momento flash attention non è da considerarsi attendibile come libreria:
 
 ### <a id="my-xformers">xformers</a>
 
+**Non testato su ROCm 7.0**
+
 Questa libraria è semplicemente non funzionante su RDNA perchè utilizza composable_kernel. Per colpa della mancanza di questa libreria non funziona Unsloth e Nvidia ha un vantaggio nella generazione di immagini. Sarebbe accettabile se la libreria fosse vecchia di un paio di mesi o un anno ma sono 3 anni che questa barzelletta va avanti. Riporterò di seguito alcuni link significativi:
 
 https://github.com/ROCm/xformers/issues/9
@@ -1271,6 +1348,8 @@ https://github.com/ROCm/xformers/issues/17
 https://github.com/ROCm/composable_kernel/issues/1958
 
 ### <a id="my-llama-factory">Llama-factory</a>
+
+**Non testato su ROCm 7.0**
 
 **Presuppone che tu abbia seguito**:
 
@@ -1301,6 +1380,8 @@ git clone --depth 1 https://github.com/hiyouga/LLaMA-Factory.git \
 ```
 
 ### <a id="my-axolotl">axolotl</a>
+
+**Non testato su ROCm 7.0**
 
 **Presuppone che tu abbia seguito**:
 
@@ -1337,6 +1418,8 @@ Fatto ciò installiamo Bitsandbytes in [questo modo](#my-bitsandbytes) e flash-a
 
 ### <a id="my-lightning">lightning</a>
 
+**Non testato su ROCm 7.0**
+
 **Presuppone che tu abbia seguito**:
 
 * [Creazione dell'ambiente tramite distrobox](#my-creazione-dell-ambiente-tramite-distrobox)
@@ -1358,6 +1441,8 @@ python -m pip install lightning
 
 ### <a id="my-torchtune">torchtune</a>
 
+**Non testato su ROCm 7.0**
+
 **Presuppone che tu abbia seguito**:
 
 * [Creazione dell'ambiente tramite distrobox](#my-creazione-dell-ambiente-tramite-distrobox)
@@ -1378,7 +1463,6 @@ pip install --pre torchao torchtune --index-url https://download.pytorch.org/whl
 ```
 
 ### <a id="my-fluxgym">fluxgym</a>
-
 
 **Presuppone che tu abbia seguito**:
 
