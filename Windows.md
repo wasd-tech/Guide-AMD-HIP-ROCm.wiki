@@ -95,7 +95,7 @@ pip install --index-url https://rocm.nightlies.amd.com/v2/gfx110X-dgpu/ "rocm[li
 * RDNA 4 (rx 9000, gfx120x):
 
 ```
-pip install --index-url https://rocm.nightlies.amd.com/v2/gfx120X-dgpu/ "rocm[libraries,devel]"
+pip install --index-url https://rocm.nightlies.amd.com/v2/gfx120X-all/ "rocm[libraries,devel]"
 ```
 
 ### <a id="my-setup-pytorch">Setup di pytorch:</a>
@@ -119,7 +119,7 @@ pip install --index-url https://rocm.nightlies.amd.com/v2/gfx110X-dgpu/ --pre to
 * RDNA 4 (rx 9000, gfx120x):
 
 ```
-pip install --index-url https://rocm.nightlies.amd.com/v2/gfx120X-dgpu/ --pre torch torchaudio torchvision
+pip install --index-url https://rocm.nightlies.amd.com/v2/gfx120X-all/ --pre torch torchaudio torchvision
 ```
 
 Finito! Ora non resta che installare i vari programmi oppure, se si è capaci o si ha voglia di sperimentare, è possibile utilizzare direttamente la libreria transformers di Hugging Face in un programma python scritto da voi e accelerare i modelli con la gpu.
