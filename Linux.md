@@ -409,13 +409,6 @@ Entriamo nel container almalinux-rocm:
 distrobox enter almalinux-rocm
 ```
 
-Installiamo alcuni pacchetti aggiuntivi di python:
-
-```
-sudo dnf install -y python3.12-tkinter \
-&& pip3.12 install --no-input customtkinter
-```
-
 Attiviamo gcc-14:
 
 ```
