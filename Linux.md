@@ -445,7 +445,7 @@ make LLAMA_HIPBLAS=1 GGML_HIP_FORCE_ROCWMMA_FATTN_GFX12=1 GPU_TARGETS=gfx1200-j$
 Installiamo alcuni pacchetti (in caso di aggiornamento non è necessario ripetere questo passaggio ma solo quelli precedenti):
 
 ```
-sudo dnf install -y python3.12-tkinter \
+sudo dnf install -y python3.12-tkinter python3.12-pip \
 && pip3.12 install --no-input customtkinter
 ```
 
