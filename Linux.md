@@ -756,8 +756,6 @@ E ripetere i comandi riguardo l'installazione.
 
 ### <a id="my-bitsandbytes">Bitsandbytes</a>
 
-**Non funziona su ROCm 7.0**
-
 **Presuppone che tu abbia seguito**:
 
 * [Creazione dell'ambiente tramite distrobox](#my-creazione-dell'ambiente-tramite-distrobox)
@@ -772,7 +770,7 @@ Procediamo con la clonazione della repository ma da un ramo specifico dove è ab
 ```
 git clone --recurse https://github.com/ROCm/bitsandbytes.git \
 && cd bitsandbytes \
-&& git checkout rocm_enabled_multi_backend
+&& git checkout rocm_enabled
 ```
 
 Entriamo nel container almalinux-rocm e attiviamo l'ambiente virtuale creato prima con pytorch installato:
@@ -785,9 +783,6 @@ distrobox enter almalinux-rocm
 
 # Attiviamo l'ambiente virtuale py312
 conda activate py312
-
-# Installiamo le dipendenze
-pip install -r requirements-dev.txt
 ```
 
 Adesso bisogna compilarlo, nello specifico (potrebbero apparire scritte di avviso riguardo la compilazione ma si possono ignorare tutti. L'unico avviso importante è quello di errore in caso di problemi che verrà riportato al completamento della compilazione):
