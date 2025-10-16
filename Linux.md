@@ -1195,8 +1195,14 @@ conda activate py312
 * Installiamo i pacchetti per ROCm 7.0
 pip install jax[rocm]
 ```
+pip install \
+https://repo.radeon.com/rocm/manylinux/rocm-rel-7.0/jax_rocm7_pjrt-0.6.0-py3-none-manylinux_2_28_x86_64.whl \
+https://repo.radeon.com/rocm/manylinux/rocm-rel-7.0/jax_rocm7_plugin-0.6.0-cp312-cp312-manylinux_2_28_x86_64.whl
+```
 
 * Installiamo i pacchetti per ROCm 6.4
+
+```
 pip install \
 https://repo.radeon.com/rocm/manylinux/rocm-rel-6.4.1/jax-0.4.35-py3-none-any.whl \
 https://repo.radeon.com/rocm/manylinux/rocm-rel-6.4.1/jax_rocm60_pjrt-0.4.35-py3-none-manylinux_2_28_x86_64.whl \
