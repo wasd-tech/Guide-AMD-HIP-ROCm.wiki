@@ -168,8 +168,16 @@ container è il seguente (per installare una differente versione di ROCm basta
 cambiare il numero della versione, in questo caso 7.0, con quello che volete,
 per esempio 6.3.3,):
 
+ROCm: 7.0.2:
+
 ```
-distrobox create -Y -i docker.io/rocm/dev-almalinux-8:7.0-complete -n almalinux-rocm
+distrobox create -Y -i docker.io/rocm/dev-almalinux-8:7.0.2-complete -n almalinux-rocm
+```
+
+ROCm: 6.4.4
+
+```
+distrobox create -Y -i docker.io/rocm/dev-almalinux-8:6.4.4-complete -n almalinux-rocm
 ```
 
 ed entriamo nel container appena creato chiamato almalinux-rocm:
