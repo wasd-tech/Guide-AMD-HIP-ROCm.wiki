@@ -297,7 +297,7 @@ Fatto ciò installiamo pytorch. Potete visitare il [sito ufficiale](https://pyto
 
 Per ROCm 7.0.2
 ```
-pip install --pre torch==2.8.0 torchvision torchaudio==2.8.0 -f https://repo.radeon.com/rocm/manylinux/rocm-rel-7.0/ \
+pip install --pre torch==2.8.0 torchvision torchaudio==2.8.0 -f https://repo.radeon.com/rocm/manylinux/rocm-rel-7.0.2/ \
 && pip install triton
 ```
 
