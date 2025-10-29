@@ -121,7 +121,7 @@ Windows.
 * Conoscenza di Linux? In teoria non è necessaria perchè utilizzeremo pochi comandi molto semplici e autoesplicativi però ovviamente una conoscenza anche di base vi potrebbe aiutare
 * Un po' di pazienza: purtroppo molti passaggi richiedono il download di molti file o altri tempi tecnici per installare software quindi preparatevi qualcosa da bere e da sgranocchiare!
 
-### <a id="my-glossario">Glossario e comandi di base:</a>
+### <a id=#my-glossario-e-comandi-di-base>Glossario e comandi di base:</a>
 
 Quanto segue è una sorta di spiegazione più o meno dettagliata di alcuni comandi e concetti presenti nella guida.
 
