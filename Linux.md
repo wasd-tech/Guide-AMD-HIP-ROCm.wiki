@@ -295,13 +295,13 @@ conda activate py312
 
 Fatto ciò installiamo pytorch. Potete visitare il [sito ufficiale](https://pytorch.org/get-started/locally) di pytorch e seguendo la tabella instrallare i pacchetti con il comando consigliato. Nello specifico consiglio sempre di prenderli dalla versione nightly, a meno che non stiate utilizzando una versione particolamente vecchia di ROCm, perchè anche se potenzialmente meno stabili secondo il sito sono anche quelli più aggiornati e per esperienza funzionano sempre meglio. Inoltre sono presenti delle versioni "ufficiali" di pytorch che fornisce direttamente AMD al [seguente link](https://repo.radeon.com/rocm/manylinux/) Per installare pytorch eseguire i seguenti comandi (Ovviamente cerca di abbinare la versione di ROCm nel comando seguente con la versione installata nel container, se non presente scaricare l'ultima versione nightly disponibile. Controllare il sito ufficiale per le versioni disponibili):
 
-Per ROCm 7.0
+Per ROCm 7.0.2
 ```
 pip install --pre torch==2.8.0 torchvision torchaudio==2.8.0 -f https://repo.radeon.com/rocm/manylinux/rocm-rel-7.0/ \
 && pip install triton
 ```
 
-Per ROCm 6.4
+Per ROCm 6.4.4
 ```
 pip install --pre torch torchvision torchaudio --index-url https://download.pytorch.org/whl/nightly/rocm6.4 \
 && pip install triton
