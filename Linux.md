@@ -165,7 +165,7 @@ crearlo da capo per ritornare ad un ambiente identico a quello consigliato da
 AMD; è possibile avere più versioni di ROCm differenti in sistemi differenti da
 testare in caso di problemi con versioni specifiche; è possibile installare ROCm su qualsiasi distribuzione Linux senza dover per forza installare Ubuntu o quelle supportate; aumenta la riproducibilità, cioè seguendo questa guida alla lettera la possibilità che qualcosa non funzioni solo a te e non ad altri è zero, quindi al contrario se funziona per una persona funziona per tutti. Il comando per creare il
 container è il seguente (per installare una differente versione di ROCm basta
-cambiare il numero della versione, in questo caso 7.0, con quello che volete,
+cambiare il numero della versione, in questo caso 7.0.2, con quello che volete,
 per esempio 6.3.3,):
 
 ROCm: 7.0.2:
