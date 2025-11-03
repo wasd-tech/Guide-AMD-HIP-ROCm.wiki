@@ -1,6 +1,6 @@
 # Tutorial su come configurare un ambiente di sviluppo per eseguire programmi IA utilizzando ROCm
 
-## Capitoli:
+## Capitoli
 
 * ### [Premessa](#my-premessa)
 
@@ -19,78 +19,79 @@
 * ### [Utilizzo di un generico programma](#my-utilizzo-di-un-generico-programma)
 
 * ### LLM
+  
+  * #### [Llamacpp](#my-llamacpp)
 
-	* #### [Llamacpp](#my-llamacpp)
-	
- 	* #### [Koboldcpp](#my-koboldcpp)
- 	
- 	* #### [vllm](#my-vllm)
- 	
+    * #### [Koboldcpp](#my-koboldcpp)
+
+    * #### [vllm](#my-vllm)
+
 * ### Immagini
-
-	* #### [Stable Diffusion web UI](#my-stable-diffusion-web-ui)
-	
-	* #### [ComfyUI](#my-comfyui)
-	
-	* #### [SwarmUI](#my-swarmui)
-
-	* #### [Wan2GP](#my-wan2gp)
+  
+  * #### [Stable Diffusion web UI](#my-stable-diffusion-web-ui)
+  
+  * #### [ComfyUI](#my-comfyui)
+  
+  * #### [SwarmUI](#my-swarmui)
+  
+  * #### [Wan2GP](#my-wan2gp)
 
 * ### Quantizzazione
+  
+  * #### [Bitsandbytes](#my-bitsandbytes)
+  
+  * #### [AutoAWQ](#my-autoawq)
+  
+  * #### [GPTQModel](#my-gptqmodel)
 
-	* #### [Bitsandbytes](#my-bitsandbytes)
+    * #### [HQQ](#my-hqq)
+  
+  * #### [compressed-tensors](#my-compressed-tensors)
+  
+  * #### [FBGEMM](#my-fbgemm)
+  
+  * #### [torchao](#my-torchao)
+  
+  * #### [ExLlamaV2](#my-exllamav2)
+  
+  * #### [MLC](#my-mlc)
+  
+  * #### [llm-compressor](#my-llm-compressor)
 
-	* #### [AutoAWQ](#my-autoawq)
-	
-	* #### [GPTQModel](#my-gptqmodel)
-
-  	* #### [HQQ](#my-hqq)
-	
-	* #### [compressed-tensors](#my-compressed-tensors)
-
-	* #### [FBGEMM](#my-fbgemm)
-
-	* #### [torchao](#my-torchao)
-
-	* #### [ExLlamaV2](#my-exllamav2)
-
-	* #### [MLC](#my-mlc)
-
-	* #### [llm-compressor](#my-llm-compressor)
-	
 * ### Librerie
+  
+  * #### [ONNX Runtime](#my-onnxruntime)
+  
+  * #### [Tensorflow](#my-tensorflow)
+  
+  * #### [JAX](#my-jax)
+  
+  * #### [CTranslate2](#my-ctranslate2) **FEEDBACK**
+  
+  * #### [Flash Attention](#my-flashattention) **NON PROPRIO FUNZIONANTE**
+  
+  * #### [xformers](#my-xformers) **NON FUNZIONANTE**
 
-	* #### [ONNX Runtime](#my-onnxruntime)
-	
-	* #### [Tensorflow](#my-tensorflow)
-	
-	* #### [JAX](#my-jax)
-	
-	* #### [CTranslate2](#my-ctranslate2) **FEEDBACK**
-	
-	* #### [Flash Attention](#my-flashattention) **NON PROPRIO FUNZIONANTE**
-	
-	* #### [xformers](#my-xformers) **NON FUNZIONANTE**
-	
 * ### Fine-tuning
+  
+  * #### [LLama-factory](#my-llama-factory)
+  
+  * #### [axolotl](#my-axolotl)
+  
+  * #### [lightning](#my-lightning)
+  
+  * #### [torchtune](#my-torchtune)
+  
+  * #### [fluxgym](#my-fluxgym)
+  
+  * #### [Unsloth](#my-unsloth) **TESTING**
 
-	* #### [LLama-factory](#my-llama-factory)
-	
-	* #### [axolotl](#my-axolotl)
-	
-	* #### [lightning](#my-lightning)
-	
-	* #### [torchtune](#my-torchtune)
-
-	* #### [fluxgym](#my-fluxgym)
-	
-	* #### [Unsloth](#my-unsloth) **TESTING**
-	
 * ### [Link utili](#my-link-utili)
 
 ***
 
 ### <a id="my-premessa">Premessa:</a>
+
 Questa guida verrà sicuramente ampliata e corretta nel tempo. In caso di problemi o se si vogliono suggerire modifiche siete fortemente invitati a farlo. Questa guida è fatta da persone per le persone.
 
 ### <a id="my-a-cosa-serve-questa-guida">A cosa serve questa guida:</a>
@@ -113,10 +114,11 @@ ROCm su linux e non su Windows, i passaggi qui utilizzati non funzioneranno su
 Windows.
 
 ### <a id="my-prerequisiti">Prerequisiti:</a>
+
 * Una scheda AMD (possibilmente una scheda appartenente alle seguenti generazioni: 6000(rdna2)/7000(rdna3)/9000(rdna4)). Il supporto per le APU è in forte sviluppo in questo momento (ROCm6.4.1) e in teoria sono supportare e ci sono anche risultati per quanto riguarda le performance. Per maggiori informazioni vedere la sezione link utili. **Questa guida presuppone l'utilizzo di sistemi con una singola scheda video discreta, sistemi con più gpu discrete non sono mai stati testati da me ma con accorgimenti dovrebbero funzionare. Nel caso basta aprire un Issue e discuterne.**
 * Un ssd per installare linux. Si può procedere in 2 modi:
-	* Ridimensionando il disco dove già è installato Windows.
-	* Comprando un altro ssd (consiglio un tera, minimo 500 gb)
+  * Ridimensionando il disco dove già è installato Windows.
+  * Comprando un altro ssd (consiglio un tera, minimo 500 gb)
 * Teoricamente è possibile utilizzare qualsiasi distribuzione linux ma i miei test sono stati fatti su [Fedora Linux](https://fedoraproject.org/), quindi se partite da 0 installate Fedora, nello specifico la versione KDE, altrimenti provate con la vostra distribuzione che state già utilizzando (non preoccupatevi, tutti i passaggi in questa guida non sono assolutamente pericolosi per il sistema operativo quindi non romperete la vostra installazione se utilizzate già linux). **In questa guida non si spiegherà come installare linux ma ci sono numerosissime guide anche in italiano su come farlo.**
 * Conoscenza di Linux? In teoria non è necessaria perchè utilizzeremo pochi comandi molto semplici e autoesplicativi però ovviamente una conoscenza anche di base vi potrebbe aiutare
 * Un po' di pazienza: purtroppo molti passaggi richiedono il download di molti file o altri tempi tecnici per installare software quindi preparatevi qualcosa da bere e da sgranocchiare!
@@ -295,12 +297,14 @@ conda activate py312
 Fatto ciò installiamo pytorch. Potete visitare il [sito ufficiale](https://pytorch.org/get-started/locally) di pytorch e seguendo la tabella instrallare i pacchetti con il comando consigliato. Nello specifico consiglio sempre di prenderli dalla versione nightly, a meno che non stiate utilizzando una versione particolamente vecchia di ROCm, perchè anche se potenzialmente meno stabili secondo il sito sono anche quelli più aggiornati e per esperienza funzionano sempre meglio. Inoltre sono presenti delle versioni "ufficiali" di pytorch che fornisce direttamente AMD al [seguente link](https://repo.radeon.com/rocm/manylinux/) Per installare pytorch eseguire i seguenti comandi (Ovviamente cerca di abbinare la versione di ROCm nel comando seguente con la versione installata nel container, se non presente scaricare l'ultima versione nightly disponibile. Controllare il sito ufficiale per le versioni disponibili):
 
 Per ROCm 7.0.2
+
 ```
 pip install --pre torch==2.8.0 torchvision torchaudio==2.8.0 -f https://repo.radeon.com/rocm/manylinux/rocm-rel-7.0.2/ \
 && pip install triton
 ```
 
 Per ROCm 6.4.4
+
 ```
 pip install --pre torch torchvision torchaudio --index-url https://download.pytorch.org/whl/nightly/rocm6.4 \
 && pip install triton
@@ -350,6 +354,7 @@ distrobox enter almalinux-rocm
 ```
 
 Attiviamo gcc-10
+
 ```
 scl enable gcc-toolset-10 bash
 ```
@@ -448,7 +453,6 @@ make LLAMA_HIPBLAS=1 GGML_HIP_FORCE_ROCWMMA_FATTN_GFX12=1 GPU_TARGETS=gfx1201 -j
 make LLAMA_HIPBLAS=1 GGML_HIP_FORCE_ROCWMMA_FATTN_GFX12=1 GPU_TARGETS=gfx1200-j$(nproc)
 ```
 
-
 Installiamo alcuni pacchetti (in caso di aggiornamento non è necessario ripetere questo passaggio ma solo quelli precedenti):
 
 ```
@@ -463,6 +467,7 @@ python3.12 koboldcpp.py
 ```
 
 Per aggiornare koboldcpp eseguire i seguenti comandi con un terminale aperto nella cartella koboldcpp:
+
 ```
 git pull \
 && make clean
@@ -510,7 +515,6 @@ Installiamo alcuni pacchetti obbligatori:
 pip install "numpy<2" \
 && pip install -r requirements/rocm.txt
 ```
-
 
 * Se si utilizza una 6000/rdna2:
 
@@ -660,8 +664,6 @@ E ripetere i comandi riguardo l'installazione.
 
 * [Creazione dell'ambiente tramite distrobox](#my-creazione-dell'ambiente-tramite-distrobox)
 
-
-
 Cloniamo la repository da Github, verrà creata la cartella SwarmUI:
 
 ```
@@ -770,6 +772,7 @@ E ripetere i comandi riguardo l'installazione.
 * [Setup di pytorch nel container](#my-setup-pytorch-nel-container)
 
 **Prerequisiti:**
+
 * La versione di pytorch installata deve coincidere con la versione di ROCm installata.
 
 Procediamo con la clonazione della repository ma da un ramo specifico dove è abilitato il supporto alle gpu AMD, sulla carta solo alcune schede sono supportate (gfx90a e gfx1100) ma un tentativo anche con gfx1030 lo consiglio caldamente. Una guida ufficiale è presente a [questo link](https://huggingface.co/docs/bitsandbytes/main/en/installation#multi-backend) direttamente sul sito di Hugging Face ma la modificherò leggermente per essere più chiara. I comandi sono i seguenti:
@@ -817,7 +820,6 @@ cmake -DCOMPUTE_BACKEND=hip -DBNB_ROCM_ARCH="gfx1201" -S .
 ```
 cmake -DCOMPUTE_BACKEND=hip -DBNB_ROCM_ARCH="gfx1200" -S .
 ```
-
 
 Successivamente eseguire:
 
@@ -873,7 +875,6 @@ conda activate py312
 # Infine installiamo il pacchetto
 pip install gptqmodel --no-build-isolation
 ```
-
 
 ### <a id="my-hqq">HQQ</a>
 
@@ -1194,15 +1195,25 @@ distrobox enter almalinux-rocm
 conda activate py312
 ```
 
-* Installiamo i pacchetti per ROCm 7.0
-pip install jax[rocm]
+Installiamo i pacchetti per ROCm 7 in questo ordine, uno alla volta:
+
 ```
-pip install \
-https://repo.radeon.com/rocm/manylinux/rocm-rel-7.0/jax_rocm7_pjrt-0.6.0-py3-none-manylinux_2_28_x86_64.whl \
-https://repo.radeon.com/rocm/manylinux/rocm-rel-7.0/jax_rocm7_plugin-0.6.0-cp312-cp312-manylinux_2_28_x86_64.whl
+pip install https://repo.radeon.com/rocm/manylinux/rocm-rel-7.0.2/jax_rocm7_pjrt-0.6.0-py3-none-manylinux_2_28_x86_64.whl
 ```
 
-* Installiamo i pacchetti per ROCm 6.4
+```
+pip install https://repo.radeon.com/rocm/manylinux/rocm-rel-7.0.2/jax_rocm7_plugin-0.6.0-cp312-cp312-manylinux_2_28_x86_64.whl
+```
+
+```
+pip install jaxlib==0.6.0
+```
+
+```
+pip install jax==0.6.0
+```
+
+Installiamo i pacchetti per ROCm 6.4
 
 ```
 pip install \
@@ -1224,9 +1235,9 @@ https://repo.radeon.com/rocm/manylinux/rocm-rel-6.4.1/jaxlib-0.4.35-cp312-cp312-
 
 **Purtroppo non sono riuscito a farlo funzionare ma c'è una guida che ha portato maggiore fortuna ad altri. Di seguito viene riportato quello che ho provato io fallendo miseramente. Se qualcuno riesce a far funzionare tutto, perfavore segnalatelo**
 
-https://github.com/OpenNMT/CTranslate2/issues/1072
+<https://github.com/OpenNMT/CTranslate2/issues/1072>
 
-https://github.com/arlo-phoenix/CTranslate2-rocm/blob/rocm/README_ROCM.md
+<https://github.com/arlo-phoenix/CTranslate2-rocm/blob/rocm/README_ROCM.md>
 
 ```
 # Da eseguire in ordine uno alla volta
@@ -1246,7 +1257,6 @@ git clone https://github.com/arlo-phoenix/CTranslate2-rocm.git --recurse-submodu
 ```
 
 Inseriamo tutti i comandi per compilare tutto.
-
 
 * Se si utilizza una 6000/rdna2:
 
@@ -1338,15 +1348,15 @@ Per il momento flash attention non è da considerarsi attendibile come libreria:
 
 Questa libraria è semplicemente non funzionante su RDNA perchè utilizza composable_kernel. Per colpa della mancanza di questa libreria non funziona Unsloth e Nvidia ha un vantaggio nella generazione di immagini. Sarebbe accettabile se la libreria fosse vecchia di un paio di mesi o un anno ma sono 3 anni che questa barzelletta va avanti. Riporterò di seguito alcuni link significativi:
 
-https://github.com/ROCm/xformers/issues/9
+<https://github.com/ROCm/xformers/issues/9>
 
-https://github.com/ROCm/composable_kernel/issues/1171
+<https://github.com/ROCm/composable_kernel/issues/1171>
 
-https://github.com/ROCm/composable_kernel/issues/1434
+<https://github.com/ROCm/composable_kernel/issues/1434>
 
-https://github.com/ROCm/xformers/issues/17
+<https://github.com/ROCm/xformers/issues/17>
 
-https://github.com/ROCm/composable_kernel/issues/1958
+<https://github.com/ROCm/composable_kernel/issues/1958>
 
 ### <a id="my-llama-factory">Llama-factory</a>
 
@@ -1518,6 +1528,7 @@ pip install --pre torch torchvision torchaudio --index-url https://download.pyto
 ```
 
 Per eseguire fluxgym:
+
 ```
 python app.py
 ```
@@ -1525,20 +1536,20 @@ python app.py
 ### <a id="my-unsloth">Unsloth</a>
 
 Work in progress:
-https://github.com/unslothai/unsloth/pull/2520
+<https://github.com/unslothai/unsloth/pull/2520>
 
 ### <a id="my-link-utili">Link utili</a>
 
-https://llm-tracker.info/howto/AMD-GPUs: La guida che ha inspirato questa opera.
+<https://llm-tracker.info/howto/AMD-GPUs>: La guida che ha inspirato questa opera.
 
-https://initialxy.com/lesson/2025/02/15/fine-tuning-mistral-small: Fine-tuning di un modello con una scheda AMD.
+<https://initialxy.com/lesson/2025/02/15/fine-tuning-mistral-small>: Fine-tuning di un modello con una scheda AMD.
 
-https://github.com/ROCm/TheRock: Il progetto di AMD per creare un sistema automatico per la compilazione di tutte le librerie. Da tenere d'occhio perchè fornisce molte informazioni utili soprattutto per tutto quello che non è ufficialmente supportato.
+<https://github.com/ROCm/TheRock>: Il progetto di AMD per creare un sistema automatico per la compilazione di tutte le librerie. Da tenere d'occhio perchè fornisce molte informazioni utili soprattutto per tutto quello che non è ufficialmente supportato.
 
-https://rocm.docs.amd.com/en/latest/index.html: Documentazione ufficiale di ROCm. Molto utile in alcuni casi. Utili anche i vari blog che spiegano come utilizzare le schede AMD in alcuni contesti.
+<https://rocm.docs.amd.com/en/latest/index.html>: Documentazione ufficiale di ROCm. Molto utile in alcuni casi. Utili anche i vari blog che spiegano come utilizzare le schede AMD in alcuni contesti.
 
-https://hub.docker.com/u/rocm: I docker ROCm ufficiali di AMD. Credo che sia il modo migliore e più affidabile di usare software ROCm ma sono molto specifici quindi non sempre si trova quello che si vuole.
+<https://hub.docker.com/u/rocm>: I docker ROCm ufficiali di AMD. Credo che sia il modo migliore e più affidabile di usare software ROCm ma sono molto specifici quindi non sempre si trova quello che si vuole.
 
-https://repo.radeon.com/: La repository ufficiale di AMD
+<https://repo.radeon.com/>: La repository ufficiale di AMD
 
-https://repo.radeon.com/rocm/manylinux/: La parte di repository di AMD interessante. Selezionando la versione è possibile trovare i pacchetti python ufficiali.
+<https://repo.radeon.com/rocm/manylinux/>: La parte di repository di AMD interessante. Selezionando la versione è possibile trovare i pacchetti python ufficiali.
