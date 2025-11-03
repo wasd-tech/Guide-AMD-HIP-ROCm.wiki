@@ -192,7 +192,7 @@ Entriamo nel vivo del tutorial facendo un rapido setup del container appena
 creato. Non spiegherò i singoli passaggi ma farò un breve riassunto:
 
 * Aggiungiamo i repo rpm fusion
-* Installiamo git, miniconda, cmake, ccache, ffmpeg, make, bash-completition, gcc-toolset-10
+* Installiamo mivisionx, git, miniconda, cmake, ccache, ffmpeg, make, bash-completition, gcc-toolset-10
 
 ```
 sudo dnf install -y --nogpgcheck https://dl.fedoraproject.org/pub/epel/epel-release-latest-$(rpm -E %rhel).noarch.rpm \
