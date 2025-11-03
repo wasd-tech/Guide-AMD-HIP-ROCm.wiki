@@ -1151,25 +1151,19 @@ conda activate py312
 
 Si possono installare sia la versione base che nightly.
 
-* Base ROCm 7.0:
+* ROCm 7.0:
 
 ```
 pip install tensorflow_rocm -f https://repo.radeon.com/rocm/manylinux/rocm-rel-7.0/
 ```
 
-* Nightly ROCm 7.0:
-
-```
-pip install tf_nightly_rocm -f https://repo.radeon.com/rocm/manylinux/rocm-rel-7.0/
-```
-
-* Base:
+* Base ROCm 6.4:
 
 ```
 pip install tensorflow_rocm -f https://repo.radeon.com/rocm/manylinux/rocm-rel-6.4.1/
 ```
 
-* Nightly:
+* Nightly ROCm 6.4:
 
 ```
 pip install tf_nightly_rocm -f https://repo.radeon.com/rocm/manylinux/rocm-rel-6.4.1/
