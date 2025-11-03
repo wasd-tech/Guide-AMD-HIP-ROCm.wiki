@@ -22,9 +22,9 @@
   
   * #### [Llamacpp](#my-llamacpp)
 
-    * #### [Koboldcpp](#my-koboldcpp)
+  * #### [Koboldcpp](#my-koboldcpp)
 
-    * #### [vllm](#my-vllm)
+  * #### [vllm](#my-vllm)
 
 * ### Immagini
   
@@ -44,7 +44,7 @@
   
   * #### [GPTQModel](#my-gptqmodel)
 
-    * #### [HQQ](#my-hqq)
+  * #### [HQQ](#my-hqq)
   
   * #### [compressed-tensors](#my-compressed-tensors)
   
