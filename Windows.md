@@ -89,7 +89,7 @@ Installiamo ROCm 7.0:
 * RDNA 3 (rx 7000, gfx110x):
 
 ```
-pip install --index-url https://rocm.nightlies.amd.com/v2/gfx110X-dgpu/ "rocm[libraries,devel]"
+pip install --index-url https://rocm.nightlies.amd.com/v2/gfx110X-all/ "rocm[libraries,devel]"
 ```
 
 * RDNA 4 (rx 9000, gfx120x):
