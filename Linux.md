@@ -215,6 +215,23 @@ export OMP_DEFAULT_DEVICE="0"
 export GPU_DEVICE_ORDINAL="0"
 ```
 
+Si possono inserire altri parametri che ho trovato utili nel migliorare l'usabilità di alcuni programmi, specialmente ComfyUI: ci tengo a precisare che sono parametri "personali" cioè impostati sulla base della mia esperienza sul mio pc, soprattutto quelli riguardanti PYTORCH_CUDA_ALLOC_CONF sono molto specifici e potrebbero non andare bene su ogni pc.
+
+```
+export PYTORCH_CUDA_ALLOC_CONF=garbage_collection_threshold:0.4,max_split_size_mb:256
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+export MIOPEN_FIND_MODE=3
+export ORT_MIGRAPHX_DUMP_MODEL_OPS=1
+#export ORT_MIGRAPHX_EXHAUSTIVE_TUNE=1
+export ORT_MIGRAPHX_FP8_ENABLE=1
+export ORT_MIGRAPHX_SAVE_COMPILED_MODEL=1
+export ORT_MIGRAPHX_LOAD_COMPILED_MODEL=1
+export ORT_MIGRAPHX_MODEL_CACHE_PATH="$HOME/.cache/migraphx"
+export ORT_MIGRAPHX_MODEL_PATH="$HOME/.cache/migraphx"
+export ORT_MIGRAPHX_SAVE_COMPILED_PATH="$HOME/.cache/migraphx"
+export ORT_MIGRAPHX_LOAD_COMPILED_PATH="$HOME/.cache/migraphx"
+```
+
 Se avete anche schede Nvidia in teoria bisognerebbe "mascherarla" rendendola invisibile ai programmi. La procedura è documentata ma non è mai stata testata da me. Se vi trovate in una situazione in cui i programmi tentano di usare la scheda Nvidia anzichè quella AMD aprite un Issue.
 
 Bisogna inserire un ulteriore parametro che però cambia in base alla
