@@ -1108,6 +1108,8 @@ pip install llmcompressor
 
 * [Setup di pytorch nel container](#my-setup-pytorch-nel-container)
 
+**Dalla versione di ROCm 7.0 l'execution provider non sarà più ROCm ma MIGraphX**
+
 Installiamo il pacchetto direttamente dalla repository ufficiale di AMD:
 
 ```
