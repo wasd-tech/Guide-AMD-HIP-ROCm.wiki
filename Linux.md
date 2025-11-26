@@ -208,21 +208,27 @@ viene utilizzato per modificare file di testo:
 nano .bashrc
 ```
 
-Nel file appena aperto scorri fino in fondo e incolla quanto segue, questi valori indicano che vogliamo utilizzare esclusivamente la prima gpu del computer così da evitare di utilizzare quella integrata, se anch'essa è AMD:
+Nel file appena aperto scorri fino in fondo e incolla quanto segue, questi valori indicano che vogliamo utilizzare esclusivamente la prima gpu del computer così da evitare di utilizzare quella integrata, se anch'essa è AMD, e aggiungere a PYTHONPATH e LD_LIBRARY_PATH librerie ROCm(cosa necessaria per utilizzare i nodi custom migraphx su ComfyUI e torch_migraphx):
 
 ```
 export HIP_VISIBLE_DEVICES="0"
 export ROCR_VISIBLE_DEVICES="0"
 export OMP_DEFAULT_DEVICE="0"
 export GPU_DEVICE_ORDINAL="0"
+export PYTHONPATH=/opt/rocm/lib:$PYTHONPATH
+export LD_LIBRARY_PATH=/opt/rocm/lib:$LD_LIBRARY_PATH
 ```
 
 Si possono inserire altri parametri che ho trovato utili nel migliorare l'usabilità di alcuni programmi, specialmente ComfyUI: ci tengo a precisare che sono parametri "personali" cioè impostati sulla base della mia esperienza sul mio pc, soprattutto quelli riguardanti PYTORCH_CUDA_ALLOC_CONF sono molto specifici e potrebbero non andare bene su ogni pc.
 
 ```
 export PYTORCH_CUDA_ALLOC_CONF=garbage_collection_threshold:0.4,max_split_size_mb:256
-export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+#export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+export TORCH_ROCM_AOTRITON_ENABLE_EXPERIMENTAL=1
+export FLASH_ATTENTION_TRITON_AMD_ENABLE="TRUE"
+export FLASH_ATTENTION_TRITON_AMD_AUTOTUNE="TRUE"
 export MIOPEN_FIND_MODE=3
+export MIGRAPHX_MLIR_USE_SPECIFIC_OPS="attention"
 export ORT_MIGRAPHX_DUMP_MODEL_OPS=1
 #export ORT_MIGRAPHX_EXHAUSTIVE_TUNE=1
 export ORT_MIGRAPHX_FP8_ENABLE=1
