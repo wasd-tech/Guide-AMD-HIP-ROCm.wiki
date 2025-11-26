@@ -192,12 +192,12 @@ Entriamo nel vivo del tutorial facendo un rapido setup del container appena
 creato. Non spiegherò i singoli passaggi ma farò un breve riassunto:
 
 * Aggiungiamo i repo rpm fusion
-* Installiamo mivisionx, git, miniconda, cmake, ccache, ffmpeg, make, bash-completition, gcc-toolset-10
+* Installiamo mivisionx-devel, git, miniconda, cmake, ccache, ffmpeg, make, bash-completition, gcc-toolset-10
 
 ```
 sudo dnf install -y --nogpgcheck https://dl.fedoraproject.org/pub/epel/epel-release-latest-$(rpm -E %rhel).noarch.rpm \
 && sudo dnf install -y --nogpgcheck https://mirrors.rpmfusion.org/free/el/rpmfusion-free-release-$(rpm -E %rhel).noarch.rpm https://mirrors.rpmfusion.org/nonfree/el/rpmfusion-nonfree-release-$(rpm -E %rhel).noarch.rpm \
-&& sudo dnf install -y git git-lfs ffmpeg conda bash-completion cmake make python3.12-devel gcc-toolset-10
+&& sudo dnf install -y git git-lfs ffmpeg conda bash-completion cmake make python3.12-devel gcc-toolset-10 mivisionx-devel
 ```
 
 Fatto! Non ci resta altro che entrare nel dettaglio per configurazioni specifiche per ogni famiglia di schede video. Il passaggio successivo è quello di inserire alcuni parametri in un file chiamato .bashrc nella cartella con il vostro nome utente, detta cartella home. Per fare questo chiudiamo il terminale
