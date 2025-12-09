@@ -818,6 +818,12 @@ distrobox enter almalinux-rocm
 conda activate py312
 ```
 
+Attiviamo gcc-10
+
+```
+scl enable gcc-toolset-10 bash
+```
+
 Adesso bisogna compilarlo, nello specifico (potrebbero apparire scritte di avviso riguardo la compilazione ma si possono ignorare tutti. L'unico avviso importante è quello di errore in caso di problemi che verrà riportato al completamento della compilazione):
 
 * Se si utilizza una 6000/rdna2:
