@@ -113,7 +113,7 @@ Fatto ciò installiamo pytorch:
 * RDNA 3 (rx 7000, gfx110x):
 
 ```
-pip install --index-url https://rocm.nightlies.amd.com/v2/gfx110X-dgpu/ --pre torch torchaudio torchvision
+pip install --index-url https://rocm.nightlies.amd.com/v2/gfx110X-all/ --pre torch torchaudio torchvision
 ```
 
 * RDNA 4 (rx 9000, gfx120x):
