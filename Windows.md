@@ -89,13 +89,13 @@ Installiamo ROCm 7.0:
 * RDNA 3 (rx 7000, gfx110x):
 
 ```
-pip install --index-url https://repo.amd.com/rocm/whl/gfx110X-dgpu/ "rocm[libraries,devel]"
+pip install --index-url https://rocm.nightlies.amd.com/v2/gfx110X-all/ "rocm[libraries,devel]"
 ```
 
 * RDNA 4 (rx 9000, gfx120x):
 
 ```
-pip install --index-url https://repo.amd.com/rocm/whl/gfx120X-all/ "rocm[libraries,devel]"
+pip install --index-url https://rocm.nightlies.amd.com/v2/gfx120X-all/ "rocm[libraries,devel]"
 ```
 
 ### <a id="my-setup-pytorch">Setup di pytorch:</a>
@@ -113,13 +113,13 @@ Fatto ciò installiamo pytorch:
 * RDNA 3 (rx 7000, gfx110x):
 
 ```
-pip install --index-url https://repo.amd.com/rocm/whl/gfx110X-dgpu/ --pre torch torchaudio torchvision
+pip install --index-url https://rocm.nightlies.amd.com/v2/gfx110X-all/ --pre torch torchaudio torchvision
 ```
 
 * RDNA 4 (rx 9000, gfx120x):
 
 ```
-pip install --index-url https://repo.amd.com/rocm/whl/gfx120X-all/ --pre torch torchaudio torchvision
+pip install --index-url https://rocm.nightlies.amd.com/v2/gfx120X-all/ --pre torch torchaudio torchvision
 ```
 
 Finito! Ora non resta che installare i vari programmi oppure, se si è capaci o si ha voglia di sperimentare, è possibile utilizzare direttamente la libreria transformers di Hugging Face in un programma python scritto da voi e accelerare i modelli con la gpu.
