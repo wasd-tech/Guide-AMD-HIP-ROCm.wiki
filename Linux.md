@@ -465,13 +465,13 @@ make LLAMA_HIPBLAS=1 GPU_TARGETS=gfx1100 -j$(nproc)
 * Se si utilizza una 9070:
 
 ```
-make LLAMA_HIPBLAS=1 GGML_HIP_FORCE_ROCWMMA_FATTN_GFX12=1 GPU_TARGETS=gfx1201 -j$(nproc)
+make LLAMA_HIPBLAS=1 GGML_HIP_ROCWMMA_FATTN=1 GPU_TARGETS=gfx1201 -j$(nproc)
 ```
 
 * Se si utilizza una 9060:
 
 ```
-make LLAMA_HIPBLAS=1 GGML_HIP_FORCE_ROCWMMA_FATTN_GFX12=1 GPU_TARGETS=gfx1200-j$(nproc)
+make LLAMA_HIPBLAS=1 GGML_HIP_ROCWMMA_FATTN=1 GPU_TARGETS=gfx1200-j$(nproc)
 ```
 
 Installiamo alcuni pacchetti (in caso di aggiornamento non è necessario ripetere questo passaggio ma solo quelli precedenti):
