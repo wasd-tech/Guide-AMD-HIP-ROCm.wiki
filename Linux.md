@@ -165,37 +165,48 @@ crearlo da capo per ritornare ad un ambiente identico a quello consigliato da
 AMD; è possibile avere più versioni di ROCm differenti in sistemi differenti da
 testare in caso di problemi con versioni specifiche; è possibile installare ROCm su qualsiasi distribuzione Linux senza dover per forza installare Ubuntu o quelle supportate; aumenta la riproducibilità, cioè seguendo questa guida alla lettera la possibilità che qualcosa non funzioni solo a te e non ad altri è zero, quindi al contrario se funziona per una persona funziona per tutti. Il comando per creare il
 container è il seguente (per installare una differente versione di ROCm basta
-cambiare il numero della versione, in questo caso 7.0.2, con quello che volete,
+cambiare il numero della versione, in questo caso 7.14 con quello che volete,
 per esempio 6.3.3,):
+
+ROCm: 7.14:
+```
+distrobox create -Y -i docker.io/rocm/dev-ubuntu-26.04:7.14.0-full -n rocm
+
+```
+
 
 ROCm: 7.0.2:
 
 ```
-distrobox create -Y -i docker.io/rocm/dev-almalinux-8:7.0.2-complete -n almalinux-rocm
+distrobox create -Y -i docker.io/rocm/dev-almalinux-8:7.0.2-complete -n rocm
 ```
 
 ROCm: 6.4.4
 
 ```
-distrobox create -Y -i docker.io/rocm/dev-almalinux-8:6.4.4-complete -n almalinux-rocm
+distrobox create -Y -i docker.io/rocm/dev-almalinux-8:6.4.4-complete -n rocm
 ```
 
-ed entriamo nel container appena creato chiamato almalinux-rocm:
+ed entriamo nel container appena creato chiamato rocm:
 
 ```
-distrobox enter almalinux-rocm
+distrobox enter rocm
 ```
 
 Entriamo nel vivo del tutorial facendo un rapido setup del container appena
 creato. Non spiegherò i singoli passaggi ma farò un breve riassunto:
 
-* Aggiungiamo i repo rpm fusion
+* Aggiungiamo i repo conda
 * Installiamo mivisionx-devel, git, miniconda, cmake, ccache, ffmpeg, make, bash-completition, gcc-toolset-10
 
 ```
-sudo dnf install -y --nogpgcheck https://dl.fedoraproject.org/pub/epel/epel-release-latest-$(rpm -E %rhel).noarch.rpm \
-&& sudo dnf install -y --nogpgcheck https://mirrors.rpmfusion.org/free/el/rpmfusion-free-release-$(rpm -E %rhel).noarch.rpm https://mirrors.rpmfusion.org/nonfree/el/rpmfusion-nonfree-release-$(rpm -E %rhel).noarch.rpm \
-&& sudo dnf install -y git git-lfs ffmpeg conda bash-completion cmake make python3.12-devel gcc-toolset-10 mivisionx-devel
+sudo apt update \
+&& sudo apt install -y software-properties-common \
+&& sudo add-apt-repository -y universe && sudo add-apt-repository -y multiverse \
+&& curl -fsSL https://repo.anaconda.com/pkgs/misc/gpgkeys/anaconda.asc | gpg --dearmor | sudo tee /usr/share/keyrings/conda-archive-keyring.gpg > /dev/null \
+&& echo "deb [arch=amd64 signed-by=/usr/share/keyrings/conda-archive-keyring.gpg] https://repo.anaconda.com/pkgs/misc/debrepo/conda stable main" | sudo tee /etc/apt/sources.list.d/conda.list \
+&& sudo apt update \
+&& sudo apt install -y git git-lfs ffmpeg conda bash-completion cmake make build-essential amdrocm-hpc7.14 amdrocm-hpc-sdk7.14 amdrocm-core-sdk7.14 amdrocm-opencl7.14 amdrocm-developer-tools7.14 amdrocm-core-dev7.14
 ```
 
 Fatto! Non ci resta altro che entrare nel dettaglio per configurazioni specifiche per ogni famiglia di schede video. Il passaggio successivo è quello di inserire alcuni parametri in un file chiamato .bashrc nella cartella con il vostro nome utente, detta cartella home. Per fare questo chiudiamo il terminale
@@ -259,10 +270,10 @@ Una volta inseriti per chiudere e salvare il file basta cliccare ctrl+c e succes
 
 Se si utilizza una 9000/rdna4 e una versione ri ROCm inferiore alla 7 c'è da fare un altro passaggio perchè purtroppo, la libreria rocWMMA non funziona quindi è necessario installarla a mano.
 
-Entriamo nel container almalinux-rocm:
+Entriamo nel container rocm:
 
 ```
-distrobox enter almalinux-rocm
+distrobox enter rocm
 ```
 
 E installiamo la libreria
@@ -300,7 +311,7 @@ Pytorch è necessario in alcuni ambiti, principalmente per quanto riguarda la cr
 Apriamo un terminale e iniziamo entrando nel container:
 
 ```
-distrobox enter almalinux-rocm
+distrobox enter rocm
 ```
 
 In seguito creiamo quello che viene definito un ambiente virtuale con miniconda. Funziona un po' come un container ma molto più specifico perchè riguarda i pacchetti di python. L'ambiente virtuale ci permette, in caso di problemi, di eliminare l'ambiente e di ricrearne un altro in pochissimo tempo e di utilizzare più versioni di python diverse e con diverse versioni dei pacchetti. Così facendo potremo avere un ambiente specifico per ogni applicazione che funziona sempre e magari crearne di nuovi mano a mano più aggiornati per provare nuove funzioni senza modificare quello funzionante. Ma basta chiacchiere e creamo un ambiente virtuale chiamato py312 con python 3.12 installato:
@@ -315,7 +326,13 @@ Ed attiviamolo:
 conda activate py312
 ```
 
-Fatto ciò installiamo pytorch. Potete visitare il [sito ufficiale](https://pytorch.org/get-started/locally) di pytorch e seguendo la tabella instrallare i pacchetti con il comando consigliato. Nello specifico consiglio sempre di prenderli dalla versione nightly, a meno che non stiate utilizzando una versione particolamente vecchia di ROCm, perchè anche se potenzialmente meno stabili secondo il sito sono anche quelli più aggiornati e per esperienza funzionano sempre meglio. Inoltre sono presenti delle versioni "ufficiali" di pytorch che fornisce direttamente AMD al [seguente link](https://repo.radeon.com/rocm/manylinux/) Per installare pytorch eseguire i seguenti comandi (Ovviamente cerca di abbinare la versione di ROCm nel comando seguente con la versione installata nel container, se non presente scaricare l'ultima versione nightly disponibile. Controllare il sito ufficiale per le versioni disponibili):
+Fatto ciò installiamo pytorch. Potete visitare il [sito ufficiale](https://rocm.docs.amd.com/projects/ai-ecosystem/en/latest/frameworks/pytorch/install.html?fam=all&os=linux&pytorch-ver=2.12.0&i=pip&w=compute) di AMD per avere il comando che vi fa comodo se stato utilizzando la versione 7.14. Bisogna inserire la gpu che si sta utilizzando.
+
+```
+pip uninstall triton_kernels rocm-bootstrap rocm-sdk-core rocm-sdk-device-gfx1201 rocm-sdk-libraries rocm
+```
+
+Altrimenti per versione più vecchie di ROCm:
 
 Per ROCm 7.0.2
 
@@ -340,7 +357,7 @@ Finito! Ora non resta che installare i vari programmi oppure, se si è capaci o 
 Molti programmi che consiglio e che spiegherò come installare seguiranno questo workflow:
 
 * `git clone` la repository su github corrispondente per scaricare il programma in una nuova cartella.
-* `distrobox enter almalinux-rocm` per entrare nel container.
+* `distrobox enter rocm` per entrare nel container.
 * Eseguire le varie procedure per installare tutte le librerie e pacchetti necessarie al funzionamento del programma o compilarlo.
 * Eseguire il comando corrispondente per avviare il programma.
 
@@ -348,7 +365,7 @@ Una volta fatta l'installazione ed averlo testato per vedere se tutto funziona a
 
 * navigare con il gestore file fino a raggiungere la cartella contenente il programma.
 * Aprire il terminale in quella cartella: tasto destro e clicca "apri terminale qui"
-* `distrobox enter almalinux-rocm` per entrare nel container ed eventualmente attivare l'ambiente python.
+* `distrobox enter rocm` per entrare nel container ed eventualmente attivare l'ambiente python.
 * Eseguire il comando corrispondente per avviare il programma.
 
 Per quanto riguarda l'ambiente virtuale di python il consiglio è di creare sempre ambienti virtuali separati per ogni programma da utilizzare (Llama-factory, axolotl, ecc.).
@@ -368,10 +385,10 @@ git clone https://github.com/ggml-org/llama.cpp.git \
 && cd llama.cpp
 ```
 
-Entriamo nel container almalinux-rocm:
+Entriamo nel container rocm:
 
 ```
-distrobox enter almalinux-rocm
+distrobox enter rocm
 ```
 
 Attiviamo gcc-10
@@ -436,10 +453,10 @@ git clone https://github.com/LostRuins/koboldcpp.git \
 && cd koboldcpp
 ```
 
-Entriamo nel container almalinux-rocm:
+Entriamo nel container rocm:
 
 ```
-distrobox enter almalinux-rocm
+distrobox enter rocm
 ```
 
 Attiviamo gcc-10:
@@ -515,13 +532,13 @@ git clone https://github.com/ROCm/vllm.git \
 && cd vllm
 ```
 
-Entriamo nel container almalinux-rocm e installiamo una versione differente di gcc perché almalinux ne utilizza una troppo vecchia(nel caso si stesse utilizzando un container Ubuntu la versione di gcc dovrebbe essere già sufficentemente alta). La guida mostra i comandi con il generico ambiente virtuale py312 (quello creato durante l'installazione di PyTorch) ma consiglio di creare specifici ambienti virtuali per ogni programma:
+La guida mostra i comandi con il generico ambiente virtuale py312 (quello creato durante l'installazione di PyTorch) ma consiglio di creare specifici ambienti virtuali per ogni programma:
 
 ```
 # Da eseguire in ordine uno alla volta
 
-# Ovviamente entriamo nel container almalinux-rocm
-distrobox enter almalinux-rocm
+# Ovviamente entriamo nel container rocm
+distrobox enter rocm
 
 # Riavviamo la shell per usare momentaneamente gcc-10 come compilatore di default
 scl enable gcc-toolset-10 bash
@@ -583,13 +600,13 @@ Navigiamo nella cartella:
 cd stable-diffusion-webui
 ```
 
-Entriamo nel container almalinux-rocm e attiviamo l'ambiente virtuale creato prima con pytorch installato. La guida mostra i comandi con il generico ambiente virtuale py312 (quello creato durante l'installazione di PyTorch) ma consiglio di creare specifici ambienti virtuali per ogni programma:
+Entriamo nel container rocm e attiviamo l'ambiente virtuale creato prima con pytorch installato. La guida mostra i comandi con il generico ambiente virtuale py312 (quello creato durante l'installazione di PyTorch) ma consiglio di creare specifici ambienti virtuali per ogni programma:
 
 ```
 # Da eseguire in ordine uno alla volta
 
-# Ovviamente entriamo nel container almalinux-rocm
-distrobox enter almalinux-rocm
+# Ovviamente entriamo nel container rocm
+distrobox enter rocm
 
 # Attiviamo l'ambiente virtuale py312
 conda activate py312
@@ -640,13 +657,13 @@ Navigiamo nella cartella:
 cd ComfyUI
 ```
 
-Entriamo nel container almalinux-rocm e attiviamo l'ambiente virtuale creato prima con pytorch installato. La guida mostra i comandi con il generico ambiente virtuale py312 (quello creato durante l'installazione di PyTorch) ma consiglio di creare specifici ambienti virtuali per ogni programma:
+Entriamo nel container rocm e attiviamo l'ambiente virtuale creato prima con pytorch installato. La guida mostra i comandi con il generico ambiente virtuale py312 (quello creato durante l'installazione di PyTorch) ma consiglio di creare specifici ambienti virtuali per ogni programma:
 
 ```
 # Da eseguire in ordine uno alla volta
 
-# Ovviamente entriamo nel container almalinux-rocm
-distrobox enter almalinux-rocm
+# Ovviamente entriamo nel container rocm
+distrobox enter rocm
 
 # e attiviamo l'ambiente virtuale py312
 conda activate py312
@@ -697,13 +714,13 @@ Navigiamo nella cartella:
 cd SwarmUI
 ```
 
-Entriamo nel container almalinux-rocm e attiviamo l'ambiente virtuale creato prima con pytorch installato. La guida mostra i comandi con il generico ambiente virtuale py312 (quello creato durante l'installazione di PyTorch) ma consiglio di creare specifici ambienti virtuali per ogni programma:
+Entriamo nel container rocm e attiviamo l'ambiente virtuale creato prima con pytorch installato. La guida mostra i comandi con il generico ambiente virtuale py312 (quello creato durante l'installazione di PyTorch) ma consiglio di creare specifici ambienti virtuali per ogni programma:
 
 ```
 # Da eseguire in ordine uno alla volta
 
-# Ovviamente entriamo nel container almalinux-rocm
-distrobox enter almalinux-rocm
+# Ovviamente entriamo nel container rocm
+distrobox enter rocm
 
 # Installiamo le dipendenze
 sudo dnf install -y dotnet-sdk-8.0
@@ -749,13 +766,13 @@ Navigiamo nella cartella:
 cd Wan2GP
 ```
 
-Entriamo nel container almalinux-rocm e attiviamo l'ambiente virtuale creato prima con pytorch installato. La guida mostra i comandi con il generico ambiente virtuale py312 (quello creato durante l'installazione di PyTorch) ma consiglio di creare specifici ambienti virtuali per ogni programma:
+Entriamo nel container rocm e attiviamo l'ambiente virtuale creato prima con pytorch installato. La guida mostra i comandi con il generico ambiente virtuale py312 (quello creato durante l'installazione di PyTorch) ma consiglio di creare specifici ambienti virtuali per ogni programma:
 
 ```
 # Da eseguire in ordine uno alla volta
 
-# Ovviamente entriamo nel container almalinux-rocm
-distrobox enter almalinux-rocm
+# Ovviamente entriamo nel container rocm
+distrobox enter rocm
 
 # e attiviamo l'ambiente virtuale py312
 conda activate py312
@@ -804,13 +821,13 @@ git clone --recurse https://github.com/ROCm/bitsandbytes.git \
 && git checkout rocm_enabled
 ```
 
-Entriamo nel container almalinux-rocm e attiviamo l'ambiente virtuale creato prima con pytorch installato:
+Entriamo nel container rocm e attiviamo l'ambiente virtuale creato prima con pytorch installato:
 
 ```
 # Da eseguire in ordine uno alla volta
 
-# Ovviamente entriamo nel container almalinux-rocm
-distrobox enter almalinux-rocm
+# Ovviamente entriamo nel container rocm
+distrobox enter rocm
 
 # Attiviamo l'ambiente virtuale py312
 conda activate py312
@@ -870,8 +887,8 @@ Per aggiornare la libreria purtroppo è necessario eliminare la cartella e ripet
 ```
 # Da eseguire in ordine uno alla volta
 
-# Ovviamente entriamo nel container almalinux-rocm
-distrobox enter almalinux-rocm
+# Ovviamente entriamo nel container rocm
+distrobox enter rocm
 
 # E attiviamo l'ambiente virtuale py312
 conda activate py312
@@ -893,8 +910,8 @@ pip install autoawq
 ```
 # Da eseguire in ordine uno alla volta
 
-# Ovviamente entriamo nel container almalinux-rocm
-distrobox enter almalinux-rocm
+# Ovviamente entriamo nel container rocm
+distrobox enter rocm
 
 # E attiviamo l'ambiente virtuale py312
 conda activate py312
@@ -916,8 +933,8 @@ pip install gptqmodel --no-build-isolation
 ```
 # Da eseguire in ordine uno alla volta
 
-# Ovviamente entriamo nel container almalinux-rocm
-distrobox enter almalinux-rocm
+# Ovviamente entriamo nel container rocm
+distrobox enter rocm
 
 # E attiviamo l'ambiente virtuale py312
 conda activate py312
@@ -939,8 +956,8 @@ pip install hqq
 ```
 # Da eseguire in ordine uno alla volta
 
-# Ovviamente entriamo nel container almalinux-rocm
-distrobox enter almalinux-rocm
+# Ovviamente entriamo nel container rocm
+distrobox enter rocm
 
 # E attiviamo l'ambiente virtuale py312
 conda activate py312
@@ -962,8 +979,8 @@ pip install compressed-tensors
 ```
 # Da eseguire in ordine uno alla volta
 
-# Ovviamente entriamo nel container almalinux-rocm
-distrobox enter almalinux-rocm
+# Ovviamente entriamo nel container rocm
+distrobox enter rocm
 
 # E attiviamo l'ambiente virtuale py312
 conda activate py312
@@ -985,8 +1002,8 @@ pip install --pre fbgemm-gpu --index-url https://download.pytorch.org/whl/nightl
 ```
 # Da eseguire in ordine uno alla volta
 
-# Ovviamente entriamo nel container almalinux-rocm
-distrobox enter almalinux-rocm
+# Ovviamente entriamo nel container rocm
+distrobox enter rocm
 
 # E attiviamo l'ambiente virtuale py312
 conda activate py312
@@ -1004,14 +1021,13 @@ pip install --pre torchao --index-url https://download.pytorch.org/whl/nightly/r
 * [Creazione dell'ambiente tramite distrobox](#my-creazione-dell-ambiente-tramite-distrobox)
 
 * [Setup di pytorch nel container](#my-setup-pytorch-nel-container)
-
-Entriamo nel container almalinux-rocm e utilizziamo una versione differente di gcc perché almalinux di base ne utilizza una troppo vecchia(nel caso si stesse utilizzando un container Ubuntu la versione di gcc dovrebbe essere già sufficentemente alta). La guida mostra i comandi con il generico ambiente virtuale py312 (quello creato durante l'installazione di PyTorch) ma consiglio di creare specifici ambienti virtuali per ogni programma:
+La guida mostra i comandi con il generico ambiente virtuale py312 (quello creato durante l'installazione di PyTorch) ma consiglio di creare specifici ambienti virtuali per ogni programma:
 
 ```
 # Da eseguire in ordine uno alla volta
 
-# Ovviamente entriamo nel container almalinux-rocm
-distrobox enter almalinux-rocm
+# Ovviamente entriamo nel container rocm
+distrobox enter rocm
 
 # Riavviamo la shell per usare momentaneamente gcc-10 come compilatore di default
 scl enable gcc-toolset-10 bash
@@ -1042,8 +1058,8 @@ git clone https://github.com/turboderp/exllamav2 \
 ```
 # Da eseguire in ordine uno alla volta
 
-# Ovviamente entriamo nel container almalinux-rocm
-distrobox enter almalinux-rocm
+# Ovviamente entriamo nel container rocm
+distrobox enter rocm
 
 # E attiviamo l'ambiente virtuale py312
 conda activate py312
@@ -1054,13 +1070,13 @@ python -m pip install --pre -U -f https://mlc.ai/wheels mlc-llm-nightly-rocm62 m
 
 **La compilazione non funziona per ora quindi quanto segue non è funzionante**
 
-Entriamo nel container almalinux-rocm e attiviamo l'ambiente virtuale:
+Entriamo nel container rocm e attiviamo l'ambiente virtuale:
 
 ```
 # Da eseguire in ordine uno alla volta
 
-# Ovviamente entriamo nel container almalinux-rocm
-distrobox enter almalinux-rocm
+# Ovviamente entriamo nel container rocm
+distrobox enter rocm
 
 # Attiviamo l'ambiente virtuale py312
 conda activate py312
@@ -1100,8 +1116,8 @@ cmake .. && cmake --build . --parallel $(nproc) && cd ..
 ```
 # Da eseguire in ordine uno alla volta
 
-# Ovviamente entriamo nel container almalinux-rocm
-distrobox enter almalinux-rocm
+# Ovviamente entriamo nel container rocm
+distrobox enter rocm
 
 # E attiviamo l'ambiente virtuale py312
 conda activate py312
@@ -1125,14 +1141,19 @@ Installiamo il pacchetto direttamente dalla repository ufficiale di AMD:
 ```
 # Da eseguire in ordine uno alla volta
 
-# Ovviamente entriamo nel container almalinux-rocm
-distrobox enter almalinux-rocm
+# Ovviamente entriamo nel container rocm
+distrobox enter rocm
 
 # E attiviamo l'ambiente virtuale py312
 conda activate py312
 ```
 
 Si possono installare sia il pacchetto per l'inferenza che per il training.
+
+ROCm 7.14:
+```
+pip install https://rocm.frameworks.amd.com/whl-multi-arch/migraphx/migraphx-2.16.0%2Brocm7.14.0-cp312-none-manylinux_2_28_x86_64.whl https://rocm.frameworks.amd.com/whl-multi-arch/onnxruntime-migraphx/onnxruntime_migraphx-1.23.2%2Brocm7.14.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
+```
 
 * Inferenza ROCm 7.0:
 
@@ -1171,14 +1192,19 @@ Installiamo il pacchetto direttamente dalla repository ufficiale di AMD:
 ```
 # Da eseguire in ordine uno alla volta
 
-# Ovviamente entriamo nel container almalinux-rocm
-distrobox enter almalinux-rocm
+# Ovviamente entriamo nel container rocm
+distrobox enter rocm
 
 # E attiviamo l'ambiente virtuale py312
 conda activate py312
 ```
 
 Si possono installare sia la versione base che nightly.
+
+* ROCm 7.14:
+```
+pip install https://rocm.frameworks.amd.com/whl-multi-arch/tensorflow-rocm/tensorflow_rocm-2.22.0%2Brocm7.14.0-cp312-cp312-linux_x86_64.whl
+```
 
 * ROCm 7.0:
 
@@ -1206,13 +1232,15 @@ pip install tf_nightly_rocm -f https://repo.radeon.com/rocm/manylinux/rocm-rel-6
 
 * [Setup di pytorch nel container](#my-setup-pytorch-nel-container)
 
+Se si sta utilizzando ROCm 7.14 seguire i passi sul [sito ufficiale](https://rocm.docs.amd.com/projects/ai-ecosystem/en/latest/frameworks/jax/install.html?fam=all&os=linux&jax-ver=0.10.0&i=pip&w=compute)
+
 Installiamo il pacchetto direttamente dalla repository ufficiale di AMD:
 
 ```
 # Da eseguire in ordine uno alla volta
 
-# Ovviamente entriamo nel container almalinux-rocm
-distrobox enter almalinux-rocm
+# Ovviamente entriamo nel container rocm
+distrobox enter rocm
 
 # E attiviamo l'ambiente virtuale py312
 conda activate py312
@@ -1265,8 +1293,8 @@ https://repo.radeon.com/rocm/manylinux/rocm-rel-6.4.1/jaxlib-0.4.35-cp312-cp312-
 ```
 # Da eseguire in ordine uno alla volta
 
-# Ovviamente entriamo nel container almalinux-rocm
-distrobox enter almalinux-rocm
+# Ovviamente entriamo nel container rocm
+distrobox enter rocm
 
 # E attiviamo l'ambiente virtuale py312
 conda activate py312
@@ -1331,39 +1359,10 @@ I test vengono eseguiti correttamente come scritto nel file README ma non riesco
 
 * [Setup di pytorch nel container](#my-setup-pytorch-nel-container)
 
-Per il momento (ROCm6.4.1) ci sono due backend per flash attention per AMD: Triton e composable_kernel. Triton supporta le architetture RDNA e CDNA (le Instinct di AMD) mentre composable_kernel funziona solo con CDNA. Ovviamente in questa guida si fa riferimento esclusivamente a RDNA quindi procediamo con Triton:
-
+Per ROCm 7.14:
 ```
-git clone https://github.com/ROCm/flash-attention.git \
-&& cd flash-attention \
-&& git checkout main_perf
+pip install https://rocm.frameworks.amd.com/whl-multi-arch/torch-migraphx/torch_migraphx-1.2%2Brocm7.14.0-cp312-cp312-manylinux_2_28_x86_64.whl
 ```
-
-Entriamo nel container almalinux-rocm e attiviamo l'ambiente virtuale creato prima con pytorch installato:
-
-```
-# Da eseguire in ordine uno alla volta
-
-# Ovviamente entriamo nel container almalinux-rocm
-distrobox enter almalinux-rocm
-
-# e attiviamo l'ambiente virtuale py312
-conda activate py312
-```
-
-Installiamo flash attention
-
-```
-FLASH_ATTENTION_TRITON_AMD_ENABLE="TRUE" python setup.py install
-```
-
-Poi va aggiunto al comando da eseguire con flash attention abilitato (oppure al file .bashrc per averlo sempre abilitato).
-
-```
-FLASH_ATTENTION_TRITON_AMD_ENABLE="TRUE"
-```
-
-Per il momento flash attention non è da considerarsi attendibile come libreria: potrebbe non funzionare, funzionare occasionalmente o magari anche ridurre le prestazioni anzichè aumentarle. I feedback in merito sono estremamente utili.
 
 ### <a id="my-xformers">xformers</a>
 
@@ -1398,8 +1397,8 @@ Iniziamo entrando nell'ambiente virtuale:
 ```
 # Da eseguire in ordine uno alla volta
 
-# Ovviamente entriamo nel container almalinux-rocm
-distrobox enter almalinux-rocm
+# Ovviamente entriamo nel container rocm
+distrobox enter rocm
 
 # e attiviamo l'ambiente virtuale py312
 conda activate py312
@@ -1432,8 +1431,8 @@ Iniziamo entrando nell'ambiente virtuale:
 ```
 # Da eseguire in ordine uno alla volta
 
-# Ovviamente entriamo nel container almalinux-rocm
-distrobox enter almalinux-rocm
+# Ovviamente entriamo nel container rocm
+distrobox enter rocm
 
 # e attiviamo l'ambiente virtuale py312
 conda activate py312
@@ -1463,8 +1462,8 @@ Fatto ciò installiamo Bitsandbytes in [questo modo](#my-bitsandbytes) e flash-a
 ```
 # Da eseguire in ordine uno alla volta
 
-# Ovviamente entriamo nel container almalinux-rocm
-distrobox enter almalinux-rocm
+# Ovviamente entriamo nel container rocm
+distrobox enter rocm
 
 # E attiviamo l'ambiente virtuale py312
 conda activate py312
@@ -1486,8 +1485,8 @@ python -m pip install lightning
 ```
 # Da eseguire in ordine uno alla volta
 
-# Ovviamente entriamo nel container almalinux-rocm
-distrobox enter almalinux-rocm
+# Ovviamente entriamo nel container rocm
+distrobox enter rocm
 
 # E attiviamo l'ambiente virtuale py312
 conda activate py312
