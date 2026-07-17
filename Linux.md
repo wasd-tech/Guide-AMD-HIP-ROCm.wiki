@@ -172,21 +172,6 @@ ROCm: 7.14:
 ```
 distrobox create -Y -i docker.io/rocm/dev-ubuntu-26.04:7.14.0-full -n rocm
 
-```
-
-
-ROCm: 7.0.2:
-
-```
-distrobox create -Y -i docker.io/rocm/dev-almalinux-8:7.0.2-complete -n rocm
-```
-
-ROCm: 6.4.4
-
-```
-distrobox create -Y -i docker.io/rocm/dev-almalinux-8:6.4.4-complete -n rocm
-```
-
 ed entriamo nel container appena creato chiamato rocm:
 
 ```
@@ -197,7 +182,7 @@ Entriamo nel vivo del tutorial facendo un rapido setup del container appena
 creato. Non spiegherò i singoli passaggi ma farò un breve riassunto:
 
 * Aggiungiamo i repo conda
-* Installiamo mivisionx-devel, git, miniconda, cmake, ccache, ffmpeg, make, bash-completition, gcc-toolset-10
+* Installiamo git, miniconda, cmake, ccache, ffmpeg, make, bash-completition
 
 ```
 sudo apt update \
@@ -206,7 +191,7 @@ sudo apt update \
 && curl -fsSL https://repo.anaconda.com/pkgs/misc/gpgkeys/anaconda.asc | gpg --dearmor | sudo tee /usr/share/keyrings/conda-archive-keyring.gpg > /dev/null \
 && echo "deb [arch=amd64 signed-by=/usr/share/keyrings/conda-archive-keyring.gpg] https://repo.anaconda.com/pkgs/misc/debrepo/conda stable main" | sudo tee /etc/apt/sources.list.d/conda.list \
 && sudo apt update \
-&& sudo apt install -y git git-lfs ffmpeg conda bash-completion cmake make build-essential amdrocm-hpc7.14 amdrocm-hpc-sdk7.14 amdrocm-core-sdk7.14 amdrocm-opencl7.14 amdrocm-developer-tools7.14 amdrocm-core-dev7.14
+&& sudo apt install -y git git-lfs ffmpeg conda bash-completion cmake make build-essential amdrocm-hpc amdrocm-hpc-sdk
 ```
 
 Fatto! Non ci resta altro che entrare nel dettaglio per configurazioni specifiche per ogni famiglia di schede video. Il passaggio successivo è quello di inserire alcuni parametri in un file chiamato .bashrc nella cartella con il vostro nome utente, detta cartella home. Per fare questo chiudiamo il terminale
@@ -328,26 +313,6 @@ conda activate py312
 
 Fatto ciò installiamo pytorch. Potete visitare il [sito ufficiale](https://rocm.docs.amd.com/projects/ai-ecosystem/en/latest/frameworks/pytorch/install.html?fam=all&os=linux&pytorch-ver=2.12.0&i=pip&w=compute) di AMD per avere il comando che vi fa comodo se stato utilizzando la versione 7.14. Bisogna inserire la gpu che si sta utilizzando.
 
-```
-pip uninstall triton_kernels rocm-bootstrap rocm-sdk-core rocm-sdk-device-gfx1201 rocm-sdk-libraries rocm
-```
-
-Altrimenti per versione più vecchie di ROCm:
-
-Per ROCm 7.0.2
-
-```
-pip install --pre torch==2.8.0 torchvision torchaudio==2.8.0 -f https://repo.radeon.com/rocm/manylinux/rocm-rel-7.0.2/ \
-&& pip install triton
-```
-
-Per ROCm 6.4.4
-
-```
-pip install --pre torch torchvision torchaudio --index-url https://download.pytorch.org/whl/nightly/rocm6.4 \
-&& pip install triton
-```
-
 Finito! Ora non resta che installare i vari programmi oppure, se si è capaci o si ha voglia di sperimentare, è possibile utilizzare direttamente la libreria transformers di Hugging Face in un programma python scritto da voi e accelerare i modelli con la gpu.
 
 **Il resto della guida presuppone l'utilizzo di un generico ambiente virtuale denominato py312, nel caso di nomi diversi, per esempio se si desidera creare ambienti diversi per diverse applicazioni, bisogna sostituire py312 con il nome del vostro ambiente virtuale!!!**
@@ -389,12 +354,6 @@ Entriamo nel container rocm:
 
 ```
 distrobox enter rocm
-```
-
-Attiviamo gcc-10
-
-```
-scl enable gcc-toolset-10 bash
 ```
 
 Adesso bisogna compilarlo, nello specifico (potrebbero apparire scritte di avviso riguardo la compilazione ma si possono ignorare tutti. L'unico avviso importante è quello di errore in caso di problemi che verrà riportato al completamento della compilazione):
@@ -457,12 +416,6 @@ Entriamo nel container rocm:
 
 ```
 distrobox enter rocm
-```
-
-Attiviamo gcc-10:
-
-```
-scl enable gcc-toolset-10 bash
 ```
 
 Adesso bisogna compilarlo, nello specifico (potrebbero apparire scritte di avviso riguardo la compilazione ma si possono ignorare tutti. L'unico avviso importante è quello di errore in caso di problemi che verrà riportato al completamento della compilazione):
@@ -539,9 +492,6 @@ La guida mostra i comandi con il generico ambiente virtuale py312 (quello creato
 
 # Ovviamente entriamo nel container rocm
 distrobox enter rocm
-
-# Riavviamo la shell per usare momentaneamente gcc-10 come compilatore di default
-scl enable gcc-toolset-10 bash
 
 # Attiviamo l'ambiente virtuale py312
 conda activate py312
@@ -833,12 +783,6 @@ distrobox enter rocm
 conda activate py312
 ```
 
-Attiviamo gcc-10
-
-```
-scl enable gcc-toolset-10 bash
-```
-
 Adesso bisogna compilarlo, nello specifico (potrebbero apparire scritte di avviso riguardo la compilazione ma si possono ignorare tutti. L'unico avviso importante è quello di errore in caso di problemi che verrà riportato al completamento della compilazione):
 
 * Se si utilizza una 6000/rdna2:
@@ -1029,9 +973,6 @@ La guida mostra i comandi con il generico ambiente virtuale py312 (quello creato
 # Ovviamente entriamo nel container rocm
 distrobox enter rocm
 
-# Riavviamo la shell per usare momentaneamente gcc-10 come compilatore di default
-scl enable gcc-toolset-10 bash
-
 # Attiviamo l'ambiente virtuale py312
 conda activate py312
 ```
@@ -1148,37 +1089,10 @@ distrobox enter rocm
 conda activate py312
 ```
 
-Si possono installare sia il pacchetto per l'inferenza che per il training.
-
-ROCm 7.14:
+* ROCm 7.14:
 ```
 pip install https://rocm.frameworks.amd.com/whl-multi-arch/migraphx/migraphx-2.16.0%2Brocm7.14.0-cp312-none-manylinux_2_28_x86_64.whl https://rocm.frameworks.amd.com/whl-multi-arch/onnxruntime-migraphx/onnxruntime_migraphx-1.23.2%2Brocm7.14.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
 ```
-
-* Inferenza ROCm 7.0:
-
-```
-pip install onnxruntime_rocm -f https://repo.radeon.com/rocm/manylinux/rocm-rel-7.0/
-```
-
-* Training ROCm 7.0:
-
-```
-pip install onnxruntime_training -f https://repo.radeon.com/rocm/manylinux/rocm-rel-7.0/
-```
-
-* Inferenza:
-
-```
-pip install onnxruntime_rocm -f https://repo.radeon.com/rocm/manylinux/rocm-rel-6.4.1/
-```
-
-* Training:
-
-```
-pip install onnxruntime_training -f https://repo.radeon.com/rocm/manylinux/rocm-rel-6.4.1/
-```
-
 ### <a id="my-tensorflow">Tensorflow</a>
 
 **Presuppone che tu abbia seguito**:
@@ -1199,29 +1113,9 @@ distrobox enter rocm
 conda activate py312
 ```
 
-Si possono installare sia la versione base che nightly.
-
 * ROCm 7.14:
 ```
 pip install https://rocm.frameworks.amd.com/whl-multi-arch/tensorflow-rocm/tensorflow_rocm-2.22.0%2Brocm7.14.0-cp312-cp312-linux_x86_64.whl
-```
-
-* ROCm 7.0:
-
-```
-pip install tensorflow_rocm -f https://repo.radeon.com/rocm/manylinux/rocm-rel-7.0/
-```
-
-* Base ROCm 6.4:
-
-```
-pip install tensorflow_rocm -f https://repo.radeon.com/rocm/manylinux/rocm-rel-6.4.1/
-```
-
-* Nightly ROCm 6.4:
-
-```
-pip install tf_nightly_rocm -f https://repo.radeon.com/rocm/manylinux/rocm-rel-6.4.1/
 ```
 
 ### <a id="my-jax">JAX</a>
@@ -1232,47 +1126,7 @@ pip install tf_nightly_rocm -f https://repo.radeon.com/rocm/manylinux/rocm-rel-6
 
 * [Setup di pytorch nel container](#my-setup-pytorch-nel-container)
 
-Se si sta utilizzando ROCm 7.14 seguire i passi sul [sito ufficiale](https://rocm.docs.amd.com/projects/ai-ecosystem/en/latest/frameworks/jax/install.html?fam=all&os=linux&jax-ver=0.10.0&i=pip&w=compute)
-
-Installiamo il pacchetto direttamente dalla repository ufficiale di AMD:
-
-```
-# Da eseguire in ordine uno alla volta
-
-# Ovviamente entriamo nel container rocm
-distrobox enter rocm
-
-# E attiviamo l'ambiente virtuale py312
-conda activate py312
-```
-
-Installiamo i pacchetti per ROCm 7 in questo ordine, uno alla volta:
-
-```
-pip install https://repo.radeon.com/rocm/manylinux/rocm-rel-7.0.2/jax_rocm7_pjrt-0.6.0-py3-none-manylinux_2_28_x86_64.whl
-```
-
-```
-pip install https://repo.radeon.com/rocm/manylinux/rocm-rel-7.0.2/jax_rocm7_plugin-0.6.0-cp312-cp312-manylinux_2_28_x86_64.whl
-```
-
-```
-pip install jaxlib==0.6.0
-```
-
-```
-pip install jax==0.6.0
-```
-
-Installiamo i pacchetti per ROCm 6.4
-
-```
-pip install \
-https://repo.radeon.com/rocm/manylinux/rocm-rel-6.4.1/jax-0.4.35-py3-none-any.whl \
-https://repo.radeon.com/rocm/manylinux/rocm-rel-6.4.1/jax_rocm60_pjrt-0.4.35-py3-none-manylinux_2_28_x86_64.whl \
-https://repo.radeon.com/rocm/manylinux/rocm-rel-6.4.1/jax_rocm60_plugin-0.4.35-cp312-cp312-manylinux_2_28_x86_64.whl \
-https://repo.radeon.com/rocm/manylinux/rocm-rel-6.4.1/jaxlib-0.4.35-cp312-cp312-manylinux_2_28_x86_64.whl
-```
+Seguire i passi sul [sito ufficiale](https://rocm.docs.amd.com/projects/ai-ecosystem/en/latest/frameworks/jax/install.html?fam=all&os=linux&jax-ver=0.10.0&i=pip&w=compute)
 
 ### <a id="my-ctranslate2">CTranslate2</a>
 
