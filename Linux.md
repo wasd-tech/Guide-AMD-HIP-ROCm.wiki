@@ -171,6 +171,7 @@ per esempio 6.3.3,):
 ROCm: 7.14:
 ```
 distrobox create -Y -i docker.io/rocm/dev-ubuntu-26.04:7.14.0-full -n rocm
+```
 
 ed entriamo nel container appena creato chiamato rocm:
 
