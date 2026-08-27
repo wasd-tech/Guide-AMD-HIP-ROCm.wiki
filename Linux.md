@@ -28,8 +28,6 @@
 
 * ### Immagini
   
-  * #### [Stable Diffusion web UI](#my-stable-diffusion-web-ui)
-  
   * #### [ComfyUI](#my-comfyui)
   
   * #### [SwarmUI](#my-swarmui)
@@ -165,12 +163,12 @@ crearlo da capo per ritornare ad un ambiente identico a quello consigliato da
 AMD; è possibile avere più versioni di ROCm differenti in sistemi differenti da
 testare in caso di problemi con versioni specifiche; è possibile installare ROCm su qualsiasi distribuzione Linux senza dover per forza installare Ubuntu o quelle supportate; aumenta la riproducibilità, cioè seguendo questa guida alla lettera la possibilità che qualcosa non funzioni solo a te e non ad altri è zero, quindi al contrario se funziona per una persona funziona per tutti. Il comando per creare il
 container è il seguente (per installare una differente versione di ROCm basta
-cambiare il numero della versione, in questo caso 7.14 con quello che volete,
+cambiare il numero della versione, in questo caso 10.0.0 con quello che volete,
 per esempio 6.3.3,):
 
-ROCm: 7.14:
+ROCm: 10.0.0:
 ```
-distrobox create -Y -i docker.io/rocm/dev-ubuntu-26.04:7.14.0-full -n rocm
+distrobox create -Y -i docker.io/rocm/dev-ubuntu-26.04:10.0.0-full -n rocm
 ```
 
 ed entriamo nel container appena creato chiamato rocm:
@@ -192,7 +190,7 @@ sudo apt update \
 && curl -fsSL https://repo.anaconda.com/pkgs/misc/gpgkeys/anaconda.asc | gpg --dearmor | sudo tee /usr/share/keyrings/conda-archive-keyring.gpg > /dev/null \
 && echo "deb [arch=amd64 signed-by=/usr/share/keyrings/conda-archive-keyring.gpg] https://repo.anaconda.com/pkgs/misc/debrepo/conda stable main" | sudo tee /etc/apt/sources.list.d/conda.list \
 && sudo apt update \
-&& sudo apt install -y git git-lfs ffmpeg conda bash-completion cmake make build-essential amdrocm-hpc amdrocm-hpc-sdk
+&& sudo apt install -y git git-lfs ffmpeg conda bash-completion cmake make build-essential libnuma1
 ```
 
 Fatto! Non ci resta altro che entrare nel dettaglio per configurazioni specifiche per ogni famiglia di schede video. Il passaggio successivo è quello di inserire alcuni parametri in un file chiamato .bashrc nella cartella con il vostro nome utente, detta cartella home. Per fare questo chiudiamo il terminale
@@ -217,13 +215,24 @@ export LD_LIBRARY_PATH=/opt/rocm/lib:$LD_LIBRARY_PATH
 Si possono inserire altri parametri che ho trovato utili nel migliorare l'usabilità di alcuni programmi, specialmente ComfyUI: ci tengo a precisare che sono parametri "personali" cioè impostati sulla base della mia esperienza sul mio pc, soprattutto quelli riguardanti PYTORCH_CUDA_ALLOC_CONF sono molto specifici e potrebbero non andare bene su ogni pc.
 
 ```
-export PYTORCH_CUDA_ALLOC_CONF=garbage_collection_threshold:0.4,max_split_size_mb:256
+export HIP_VISIBLE_DEVICES="0"
+export ROCR_VISIBLE_DEVICES="0"
+export OMP_DEFAULT_DEVICE="0"
+export GPU_DEVICE_ORDINAL="0"
+export ROCBLAS_USE_HIPBLASLT=1
+export ROCBLAS_USE_HIPBLASLT_BATCHED=1
+export USE_HIPBLASLT_GROUPED_GEMM=1
+export TORCH_BLAS_PREFER_HIPBLASLT=1
+export PYTORCH_ALLOC_CONF=garbage_collection_threshold:0.4,max_split_size_mb:256
 #export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+export PYTHONPATH=/opt/rocm/lib:$PYTHONPATH
+export LD_LIBRARY_PATH=/opt/rocm/lib:$LD_LIBRARY_PATH
 export TORCH_ROCM_AOTRITON_ENABLE_EXPERIMENTAL=1
 export FLASH_ATTENTION_TRITON_AMD_ENABLE="TRUE"
-export FLASH_ATTENTION_TRITON_AMD_AUTOTUNE="TRUE"
-export MIOPEN_FIND_MODE=3
+#export FLASH_ATTENTION_TRITON_AMD_AUTOTUNE="TRUE"
+export MIOPEN_FIND_MODE=2
 export MIGRAPHX_MLIR_USE_SPECIFIC_OPS="attention"
+export OPTIMIZE_FOR_SPEED=1
 export ORT_MIGRAPHX_DUMP_MODEL_OPS=1
 #export ORT_MIGRAPHX_EXHAUSTIVE_TUNE=1
 export ORT_MIGRAPHX_FP8_ENABLE=1
@@ -254,7 +263,7 @@ export HSA_OVERRIDE_GFX_VERSION=11.0.0
 
 Una volta inseriti per chiudere e salvare il file basta cliccare ctrl+c e successivamente premere s ed infine invio, come suggerito in basso dal programma stesso.
 
-Se si utilizza una 9000/rdna4 e una versione ri ROCm inferiore alla 7 c'è da fare un altro passaggio perchè purtroppo, la libreria rocWMMA non funziona quindi è necessario installarla a mano.
+Se si utilizza una 9000/rdna4 e una versione di ROCm inferiore alla 7 c'è da fare un altro passaggio perchè purtroppo, la libreria rocWMMA non funziona quindi è necessario installarla a mano.
 
 Entriamo nel container rocm:
 
@@ -312,7 +321,12 @@ Ed attiviamolo:
 conda activate py312
 ```
 
-Fatto ciò installiamo pytorch. Potete visitare il [sito ufficiale](https://rocm.docs.amd.com/projects/ai-ecosystem/en/latest/frameworks/pytorch/install.html?fam=all&os=linux&pytorch-ver=2.12.0&i=pip&w=compute) di AMD per avere il comando che vi fa comodo se stato utilizzando la versione 7.14. Bisogna inserire la gpu che si sta utilizzando.
+Fatto ciò installiamo pytorch. Potete visitare il [sito ufficiale](https://rocm.docs.amd.com/projects/ai-ecosystem/en/latest/frameworks/pytorch/install.html?fam=all&os=linux&pytorch-ver=2.12.0&i=pip&w=compute) di AMD per avere il comando che vi fa comodo se stato utilizzando la versione 10.0.0. Bisogna inserire la gpu che si sta utilizzando.
+
+Installiamo triton:
+```
+pip install https://stable.repo.amd.com/rocm/pytorch/whl-next/triton/triton-3.8.0%2Bgit4cff872c.rocm10.0.0-cp312-cp312-linux_x86_64.whl
+```
 
 Finito! Ora non resta che installare i vari programmi oppure, se si è capaci o si ha voglia di sperimentare, è possibile utilizzare direttamente la libreria transformers di Hugging Face in un programma python scritto da voi e accelerare i modelli con la gpu.
 
@@ -363,7 +377,7 @@ Adesso bisogna compilarlo, nello specifico (potrebbero apparire scritte di avvis
 
 ```
 HIPCXX="$(hipconfig -l)/clang" HIP_PATH="$(hipconfig -R)" \
-  cmake -S . -B build -DGGML_HIP=ON -DLLAMA_CURL=OFF -DGPU_TARGETS=gfx1030 -DCMAKE_BUILD_TYPE=Release \
+  cmake -S . -B build -DGGML_HIP=ON -DGPU_TARGETS=gfx1030 -DCMAKE_BUILD_TYPE=Release \
   && cmake --build build --config Release -- -j$(nproc)
 ```
 
@@ -371,7 +385,7 @@ HIPCXX="$(hipconfig -l)/clang" HIP_PATH="$(hipconfig -R)" \
 
 ```
 HIPCXX="$(hipconfig -l)/clang" HIP_PATH="$(hipconfig -R)" \
-  cmake -S . -B build -DGGML_HIP=ON -DLLAMA_CURL=OFF -DGGML_HIP_ROCWMMA_FATTN=ON -DGPU_TARGETS=gfx1100 -DCMAKE_BUILD_TYPE=Release \
+  cmake -S . -B build -DGGML_HIP=ON -DGGML_HIP_ROCWMMA_FATTN=ON -DGPU_TARGETS=gfx1100 -DCMAKE_BUILD_TYPE=Release \
   && cmake --build build --config Release -- -j$(nproc)
 ```
 
@@ -379,7 +393,7 @@ HIPCXX="$(hipconfig -l)/clang" HIP_PATH="$(hipconfig -R)" \
 
 ```
 HIPCXX="$(hipconfig -l)/clang" HIP_PATH="$(hipconfig -R)" \
-  cmake -S . -B build -DGGML_HIP=ON -DLLAMA_CURL=OFF -DGGML_HIP_ROCWMMA_FATTN=ON -DGPU_TARGETS=gfx1201 -DGGML_HIP_FORCE_ROCWMMA_FATTN_GFX12=ON -DCMAKE_BUILD_TYPE=Release \
+  cmake -S . -B build -DGGML_HIP=ON -DGGML_HIP_ROCWMMA_FATTN=ON -DGPU_TARGETS=gfx1201 -DGGML_HIP_FORCE_ROCWMMA_FATTN_GFX12=ON -DCMAKE_BUILD_TYPE=Release \
   && cmake --build build --config Release -- -j$(nproc)
 ```
 
@@ -387,7 +401,7 @@ HIPCXX="$(hipconfig -l)/clang" HIP_PATH="$(hipconfig -R)" \
 
 ```
 HIPCXX="$(hipconfig -l)/clang" HIP_PATH="$(hipconfig -R)" \
-  cmake -S . -B build -DGGML_HIP=ON -DLLAMA_CURL=OFF -DGGML_HIP_ROCWMMA_FATTN=ON -DGPU_TARGETS=gfx1200 -DGGML_HIP_FORCE_ROCWMMA_FATTN_GFX12=ON -DCMAKE_BUILD_TYPE=Release \
+  cmake -S . -B build -DGGML_HIP=ON -DGGML_HIP_ROCWMMA_FATTN=ON -DGPU_TARGETS=gfx1200 -DGGML_HIP_FORCE_ROCWMMA_FATTN_GFX12=ON -DCMAKE_BUILD_TYPE=Release \
   && cmake --build build --config Release -- -j$(nproc)
 ```
 
@@ -469,124 +483,7 @@ E ripetere le istruzioni per compilare il codice.
 
 ### <a id="my-vllm">vllm</a>
 
-**Non testato su ROCm 7.0**
-
-**Presuppone che tu abbia seguito**:
-
-* [Creazione dell'ambiente tramite distrobox](#my-creazione-dell-ambiente-tramite-distrobox)
-
-* [Setup di pytorch nel container](#my-setup-pytorch-nel-container)
-
-Considero vllm uno strumento molto avanzato per il serving di llm quindi in realtà non rientra tra le librerie che un semplice utilizzatore di programmi AI ha bisogno ma essendo un pacchetto legato a Llama-Factory spiegherò come installarlo. Per un utilizzo più estensivo, cioè se si desidera utilizzare principalmente questa libreria, si consiglia di utilizzare i [docker ufficiali forniti da AMD](https://hub.docker.com/u/rocm?page=1&search=vllm). Dalla wiki ufficiale di vllm viene suggerito di installare triton per il supporto di flash attention, si consiglia di dare un occhiata alla parte di guida che riguarda [flash attention](#my-flashattention).
-
-Iniziamo clonando la repository:
-
-```
-git clone https://github.com/ROCm/vllm.git \
-&& cd vllm
-```
-
-La guida mostra i comandi con il generico ambiente virtuale py312 (quello creato durante l'installazione di PyTorch) ma consiglio di creare specifici ambienti virtuali per ogni programma:
-
-```
-# Da eseguire in ordine uno alla volta
-
-# Ovviamente entriamo nel container rocm
-distrobox enter rocm
-
-# Attiviamo l'ambiente virtuale py312
-conda activate py312
-```
-
-Installiamo alcuni pacchetti obbligatori:
-
-```
-pip install "numpy<2" \
-&& pip install -r requirements/rocm.txt
-```
-
-* Se si utilizza una 6000/rdna2:
-
-```
-PYTORCH_ROCM_ARCH="gfx1030" python setup.py develop
-```
-
-* Se si utilizza una 7000/rdna3:
-
-```
-PYTORCH_ROCM_ARCH="gfx1100" python setup.py develop
-```
-
-* Se si utilizza una 9070:
-
-```
-PYTORCH_ROCM_ARCH="gfx1201" python setup.py develop
-```
-
-* Se si utilizza una 9060:
-
-```
-PYTORCH_ROCM_ARCH="gfx1200" python setup.py develop
-```
-
-L'installazione di vllm per AMD non utilizzando il docker ufficiale è sconsigliata dagli sviluppatori quindi potrebbero esserci problemi.
-
-### <a id="my-stable-diffusion-web-ui">Stable Diffusion web UI</a>
-
-**Presuppone che tu abbia seguito**:
-
-* [Creazione dell'ambiente tramite distrobox](#my-creazione-dell-ambiente-tramite-distrobox)
-
-* [Setup di pytorch nel container](#my-setup-pytorch-nel-container)
-
-Apriamo un terminale e lanciamo questi comandi con la conseguente creazione della cartella stable-diffusion-webui:
-
-```
-git clone https://github.com/AUTOMATIC1111/stable-diffusion-webui.git
-```
-
-Navigiamo nella cartella:
-
-```
-cd stable-diffusion-webui
-```
-
-Entriamo nel container rocm e attiviamo l'ambiente virtuale creato prima con pytorch installato. La guida mostra i comandi con il generico ambiente virtuale py312 (quello creato durante l'installazione di PyTorch) ma consiglio di creare specifici ambienti virtuali per ogni programma:
-
-```
-# Da eseguire in ordine uno alla volta
-
-# Ovviamente entriamo nel container rocm
-distrobox enter rocm
-
-# Attiviamo l'ambiente virtuale py312
-conda activate py312
-
-# Installiamo le dipendenze
-pip install -r requirements.txt
-```
-
-Per eseguire stable-diffusion-webui:
-
-```
-python launch.py
-```
-
-Se funzionava tutto con il comando precedente prova con questo che utilizza una flag che potrebbe migliorare le prestazioni. Ovviamente se ci sono problemi si può tornare al comando precedente.
-
-```
-TORCH_ROCM_AOTRITON_ENABLE_EXPERIMENTAL=1 python launch.py
-```
-
-Per aggiornare Stable Diffusion web UI eseguire il seguente comando con un terminale aperto nella cartella stable-diffusion-webui:
-
-```
-git pull
-```
-
-E ripetere i comandi riguardo l'installazione.
-
-**In generale in ogni programma che usa una versione abbastanza recente di pytorch (se non erro 2.6 in su) può essere abilitato flash attention tramite triton**
+TODO
 
 ### <a id="my-comfyui">Comfyui</a>
 
@@ -629,13 +526,7 @@ Per eseguire ComfyUI:
 python main.py
 ```
 
-Come per Stable Diffusion web UI si può provare ad utilizzare la seguente flag per migliori performance. Se ci sono problemi tornare al comando precedente:
-
-```
-TORCH_ROCM_AOTRITON_ENABLE_EXPERIMENTAL=1 python main.py
-```
-
-È possibile velocizzare tutto a scapito di un maggiore consumo di vram utilizzando `--use-pytorch-cross-attention` dopo `main.py`. È anche possibile utilizzare flash-attention per un consumo ridotto di vram utilizzando `--use-flash-attention` installato in [questo modo](#my-flashattention)
+È possibile utilizzare flash-attention per un consumo ridotto di vram utilizzando `--use-flash-attention` installato in [questo modo](#my-flashattention) ma è ancora in fase sperimentale.
 
 Per aggiornare ComfyUI eseguire il seguente comando con un terminale aperto nella cartella ComfyUI:
 
@@ -647,55 +538,7 @@ E ripetere i comandi riguardo l'installazione.
 
 ### <a id="my-swarmui">SwarmUI</a>
 
-**SwarmUI utilizza combinazioni di versione di torch+ROCm arbitrarie, potrebbe essere necessario installare manualmente pytorch**
-
-**Presuppone che tu abbia seguito**:
-
-* [Creazione dell'ambiente tramite distrobox](#my-creazione-dell'ambiente-tramite-distrobox)
-
-Cloniamo la repository da Github, verrà creata la cartella SwarmUI:
-
-```
-git clone https://github.com/mcmonkeyprojects/SwarmUI
-```
-
-Navigiamo nella cartella:
-
-```
-cd SwarmUI
-```
-
-Entriamo nel container rocm e attiviamo l'ambiente virtuale creato prima con pytorch installato. La guida mostra i comandi con il generico ambiente virtuale py312 (quello creato durante l'installazione di PyTorch) ma consiglio di creare specifici ambienti virtuali per ogni programma:
-
-```
-# Da eseguire in ordine uno alla volta
-
-# Ovviamente entriamo nel container rocm
-distrobox enter rocm
-
-# Installiamo le dipendenze
-sudo dnf install -y dotnet-sdk-8.0
-```
-
-Per eseguire SwarmUI:
-
-```
-./launch-linux.sh
-```
-
-Seguirà una installazione guidata. Basta seguire i semplici passaggi indicando che si sta utilizzando una gpu AMD e tutto verrà configurato automaticamente.
-
-Come per Stable Diffusion web UI si può provare ad utilizzare la seguente flag per migliori performance. Se ci sono problemi tornare al comando precedente:
-
-```
-TORCH_ROCM_AOTRITON_ENABLE_EXPERIMENTAL=1 ./launch-linux.sh
-```
-
-Per aggiornare SwarmUI eseguire il seguente comando con un terminale aperto nella cartella SwarmUI e aggiornare anche internamente l'app una volta avviata nelle sue impostazioni:
-
-```
-git pull
-```
+TODO
 
 ### <a id="my-wan2gp">Wan2GP</a>
 
@@ -736,12 +579,6 @@ Per eseguire Wan2GP:
 
 ```
 python wgp.py
-```
-
-Come per ComfyUI si può provare ad utilizzare la seguente flag per migliori performance. Se ci sono problemi tornare al comando precedente:
-
-```
-TORCH_ROCM_AOTRITON_ENABLE_EXPERIMENTAL=1 python wgp.py
 ```
 
 Per aggiornare Wan2GP eseguire il seguente comando con un terminale aperto nella cartella Wan2GP:
@@ -913,160 +750,23 @@ pip install compressed-tensors
 
 ### <a id="my-fbgemm">FBGEMM</a>
 
-**Non testato su ROCm 7.0**
-
-**Presuppone che tu abbia seguito**:
-
-* [Creazione dell'ambiente tramite distrobox](#my-creazione-dell-ambiente-tramite-distrobox)
-
-* [Setup di pytorch nel container](#my-setup-pytorch-nel-container)
-
-```
-# Da eseguire in ordine uno alla volta
-
-# Ovviamente entriamo nel container rocm
-distrobox enter rocm
-
-# E attiviamo l'ambiente virtuale py312
-conda activate py312
-
-# Infine installiamo il pacchetto
-pip install --pre fbgemm-gpu --index-url https://download.pytorch.org/whl/nightly/rocm6.4
-```
+TODO
 
 ### <a id="my-torchao">torchao</a>
 
-**Non testato su ROCm 7.0**
-
-**Presuppone che tu abbia seguito**:
-
-* [Creazione dell'ambiente tramite distrobox](#my-creazione-dell-ambiente-tramite-distrobox)
-
-* [Setup di pytorch nel container](#my-setup-pytorch-nel-container)
-
-```
-# Da eseguire in ordine uno alla volta
-
-# Ovviamente entriamo nel container rocm
-distrobox enter rocm
-
-# E attiviamo l'ambiente virtuale py312
-conda activate py312
-
-# Infine installiamo il pacchetto
-pip install --pre torchao --index-url https://download.pytorch.org/whl/nightly/rocm6.4
-```
+TODO
 
 ### <a id="my-exllamav2">ExLlamaV2</a>
 
-**Non testato su ROCm 7.0**
-
-**Presuppone che tu abbia seguito**:
-
-* [Creazione dell'ambiente tramite distrobox](#my-creazione-dell-ambiente-tramite-distrobox)
-
-* [Setup di pytorch nel container](#my-setup-pytorch-nel-container)
-La guida mostra i comandi con il generico ambiente virtuale py312 (quello creato durante l'installazione di PyTorch) ma consiglio di creare specifici ambienti virtuali per ogni programma:
-
-```
-# Da eseguire in ordine uno alla volta
-
-# Ovviamente entriamo nel container rocm
-distrobox enter rocm
-
-# Attiviamo l'ambiente virtuale py312
-conda activate py312
-```
-
-Cloniamo la repository e installiamo il pacchetto:
-
-```
-git clone https://github.com/turboderp/exllamav2 \
-&& cd exllamav2 \
-&& pip install -r requirements.txt \
-&& pip install .
-```
+TODO
 
 ### <a id="my-mlc">MLC</a>
 
-**Non testato su ROCm 7.0**
-
-**Presuppone che tu abbia seguito**:
-
-* [Creazione dell'ambiente tramite distrobox](#my-creazione-dell-ambiente-tramite-distrobox)
-
-* [Setup di pytorch nel container](#my-setup-pytorch-nel-container)
-
-```
-# Da eseguire in ordine uno alla volta
-
-# Ovviamente entriamo nel container rocm
-distrobox enter rocm
-
-# E attiviamo l'ambiente virtuale py312
-conda activate py312
-
-# Infine installiamo il pacchetto
-python -m pip install --pre -U -f https://mlc.ai/wheels mlc-llm-nightly-rocm62 mlc-ai-nightly-rocm62
-```
-
-**La compilazione non funziona per ora quindi quanto segue non è funzionante**
-
-Entriamo nel container rocm e attiviamo l'ambiente virtuale:
-
-```
-# Da eseguire in ordine uno alla volta
-
-# Ovviamente entriamo nel container rocm
-distrobox enter rocm
-
-# Attiviamo l'ambiente virtuale py312
-conda activate py312
-```
-
-Cloniamo la repository e installiamo il pacchetto. La configurazione è guidata e dovrete seguire i pochi e semplici passaggi rispondendo Y o N alle domande per selezionare il corretto backend. Nello specifico alla prima domanda riguardo TVM_SOURCE_DIR premere invio senza specificare niente, successivamente rispondere con `n` alle domande riguardanti CUDA, Vulkan, Metal e OpenCL mentre rispondere con `y` quando comparirà ROCm:
-
-```
-# Da eseguire in ordine uno alla volta
-
-# Cloniamo la repository
-git clone --recursive https://github.com/mlc-ai/mlc-llm.git && cd mlc-llm/
-
-# Creiamo la cartella build
-mkdir -p build && cd build
-
-# Creiamo il file di configurazione con questo comando appariranno le domande
-python ../cmake/gen_cmake_config.py
-
-# Installiamo cargo
-sudo dnf install -y cargo
-
-# Compiliamo
-cmake .. && cmake --build . --parallel $(nproc) && cd ..
-```
+TODO
 
 ### <a id="my-llm-compressor">llm-compressor</a>
 
-**Non testato su ROCm 7.0**
-
-**Presuppone che tu abbia seguito**:
-
-* [Creazione dell'ambiente tramite distrobox](#my-creazione-dell-ambiente-tramite-distrobox)
-
-* [Setup di pytorch nel container](#my-setup-pytorch-nel-container)
-
-```
-# Da eseguire in ordine uno alla volta
-
-# Ovviamente entriamo nel container rocm
-distrobox enter rocm
-
-# E attiviamo l'ambiente virtuale py312
-conda activate py312
-
-# Infine installiamo il pacchetto
-pip install llmcompressor
-```
+TODO
 
 ### <a id="my-onnxruntime">ONNX Runtime</a>
 
@@ -1090,9 +790,9 @@ distrobox enter rocm
 conda activate py312
 ```
 
-* ROCm 7.14:
+* ROCm 10.0.0:
 ```
-pip install https://rocm.frameworks.amd.com/whl-multi-arch/migraphx/migraphx-2.16.0%2Brocm7.14.0-cp312-none-manylinux_2_28_x86_64.whl https://rocm.frameworks.amd.com/whl-multi-arch/onnxruntime-migraphx/onnxruntime_migraphx-1.23.2%2Brocm7.14.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
+pip install https://rocm.frameworks.amd.com/whl-multi-arch/migraphx/migraphx-2.16.0%2Brocm10.0.0.0-cp312-none-manylinux_2_28_x86_64.whl https://rocm.frameworks.amd.com/whl-multi-arch/onnxruntime-migraphx/onnxruntime_migraphx-1.23.2%2Brocm10.0.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
 ```
 ### <a id="my-tensorflow">Tensorflow</a>
 
@@ -1114,9 +814,9 @@ distrobox enter rocm
 conda activate py312
 ```
 
-* ROCm 7.14:
+* ROCm 10.0.0:
 ```
-pip install https://rocm.frameworks.amd.com/whl-multi-arch/tensorflow-rocm/tensorflow_rocm-2.22.0%2Brocm7.14.0-cp312-cp312-linux_x86_64.whl
+pip install https://rocm.frameworks.amd.com/whl-multi-arch/tensorflow-rocm/tensorflow_rocm-2.22.0%2Brocm10.0.0-cp312-cp312-linux_x86_64.whl
 ```
 
 ### <a id="my-jax">JAX</a>
@@ -1131,7 +831,9 @@ Seguire i passi sul [sito ufficiale](https://rocm.docs.amd.com/projects/ai-ecosy
 
 ### <a id="my-ctranslate2">CTranslate2</a>
 
-**Non testato su ROCm 7.0**
+TODO
+
+### <a id="my-flashattention">Flash Attention SPERIMENTALE</a>
 
 **Presuppone che tu abbia seguito**:
 
@@ -1139,11 +841,7 @@ Seguire i passi sul [sito ufficiale](https://rocm.docs.amd.com/projects/ai-ecosy
 
 * [Setup di pytorch nel container](#my-setup-pytorch-nel-container)
 
-**Purtroppo non sono riuscito a farlo funzionare ma c'è una guida che ha portato maggiore fortuna ad altri. Di seguito viene riportato quello che ho provato io fallendo miseramente. Se qualcuno riesce a far funzionare tutto, perfavore segnalatelo**
-
-<https://github.com/OpenNMT/CTranslate2/issues/1072>
-
-<https://github.com/arlo-phoenix/CTranslate2-rocm/blob/rocm/README_ROCM.md>
+Per ROCm 10.0.0:
 
 ```
 # Da eseguire in ordine uno alla volta
@@ -1155,68 +853,10 @@ distrobox enter rocm
 conda activate py312
 ```
 
-Cloniamo la repository:
-
 ```
-git clone https://github.com/arlo-phoenix/CTranslate2-rocm.git --recurse-submodules \
-&& cd CTranslate2-rocm
-```
-
-Inseriamo tutti i comandi per compilare tutto.
-
-* Se si utilizza una 6000/rdna2:
-
-```
-CLANG_CMAKE_CXX_COMPILER=amdclang++ CXX=amdclang++ HIPCXX="$(hipconfig -l)/amdclang++" HIP_PATH="$(hipconfig -R)" cmake -S . -B build -DWITH_MKL=OFF -DOPENMP_RUNTIME=NONE -DWITH_HIP=ON -DCMAKE_HIP_ARCHITECTURES=gfx1030 -DBUILD_TESTS=ON -DWITH_CUDNN=ON
-```
-
-* Se si utilizza una 7000/rdna3:
-
-```
-CLANG_CMAKE_CXX_COMPILER=amdclang++ CXX=amdclang++ HIPCXX="$(hipconfig -l)/amdclang++" HIP_PATH="$(hipconfig -R)" cmake -S . -B build -DWITH_MKL=OFF -DOPENMP_RUNTIME=NONE -DWITH_HIP=ON -DCMAKE_HIP_ARCHITECTURES=gfx1100 -DBUILD_TESTS=ON -DWITH_CUDNN=ON
-```
-
-* Se si utilizza una 9070:
-
-```
-CLANG_CMAKE_CXX_COMPILER=amdclang++ CXX=amdclang++ HIPCXX="$(hipconfig -l)/amdclang++" HIP_PATH="$(hipconfig -R)" cmake -S . -B build -DWITH_MKL=OFF -DOPENMP_RUNTIME=NONE -DWITH_HIP=ON -DCMAKE_HIP_ARCHITECTURES=gfx1201 -DBUILD_TESTS=ON -DWITH_CUDNN=ON
-```
-
-* Se si utilizza una 9060:
-
-```
-CLANG_CMAKE_CXX_COMPILER=amdclang++ CXX=amdclang++ HIPCXX="$(hipconfig -l)/amdclang++" HIP_PATH="$(hipconfig -R)" cmake -S . -B build -DWITH_MKL=OFF -DOPENMP_RUNTIME=NONE -DWITH_HIP=ON -DCMAKE_HIP_ARCHITECTURES=gfx1200 -DBUILD_TESTS=ON -DWITH_CUDNN=ON
-```
-
-Successivamente:
-
-```
-cmake --build build -- -j16 \
-&& cd build \
-&& cmake --install . --prefix $CONDA_PREFIX
-```
-
-Finalmente installiamo:
-
-```
-&& cmake --install . --prefix $CONDA_PREFIX
-```
-
-I test vengono eseguiti correttamente come scritto nel file README ma non riesco ad usare faster-whisper.
-
-### <a id="my-flashattention">Flash Attention NON PROPRIO FUNZIONANTE</a>
-
-**Non testato su ROCm 7.0**
-
-**Presuppone che tu abbia seguito**:
-
-* [Creazione dell'ambiente tramite distrobox](#my-creazione-dell-ambiente-tramite-distrobox)
-
-* [Setup di pytorch nel container](#my-setup-pytorch-nel-container)
-
-Per ROCm 7.14:
-```
-pip install https://rocm.frameworks.amd.com/whl-multi-arch/torch-migraphx/torch_migraphx-1.2%2Brocm7.14.0-cp312-cp312-manylinux_2_28_x86_64.whl
+git clone https://github.com/Dao-AILab/flash-attention.git \
+&& cd flash-attention/ \
+&& FLASH_ATTENTION_TRITON_AMD_ENABLE="TRUE" python setup.py install
 ```
 
 ### <a id="my-xformers">xformers</a>
@@ -1237,123 +877,23 @@ Questa libraria è semplicemente non funzionante su RDNA perchè utilizza compos
 
 ### <a id="my-llama-factory">Llama-factory</a>
 
-**Non testato su ROCm 7.0**
-
-**Presuppone che tu abbia seguito**:
-
-* [Creazione dell'ambiente tramite distrobox](#my-creazione-dell-ambiente-tramite-distrobox)
-
-* [Setup di pytorch nel container](#my-setup-pytorch-nel-container)
-
-**È fortemente consigliato creare un ambiente virtuale appositamente per Llama-facotory**
-
-Iniziamo entrando nell'ambiente virtuale:
-
-```
-# Da eseguire in ordine uno alla volta
-
-# Ovviamente entriamo nel container rocm
-distrobox enter rocm
-
-# e attiviamo l'ambiente virtuale py312
-conda activate py312
-```
-
-Cloniamo la repository e installiamo Llama-factory:
-
-```
-git clone --depth 1 https://github.com/hiyouga/LLaMA-Factory.git \
-&& cd LLaMA-Factory \
-&& pip install -e ".[torch,metrics]" --no-build-isolation
-```
+TODO
 
 ### <a id="my-axolotl">axolotl</a>
 
-**Non testato su ROCm 7.0**
-
-**Presuppone che tu abbia seguito**:
-
-* [Creazione dell'ambiente tramite distrobox](#my-creazione-dell-ambiente-tramite-distrobox)
-
-* [Setup di pytorch nel container](#my-setup-pytorch-nel-container)
-
-**È fortemente consigliato creare un ambiente virtuale appositamente per axolotl**
-
-**Se si ha voglia di sperimentare ho forkato il progetto per renderlo più ROCm-friendly, si può trovare [qui](https://github.com/wasd-tech/axolotl-rocm)**
-
-Iniziamo entrando nell'ambiente virtuale:
-
-```
-# Da eseguire in ordine uno alla volta
-
-# Ovviamente entriamo nel container rocm
-distrobox enter rocm
-
-# e attiviamo l'ambiente virtuale py312
-conda activate py312
-```
-
-Teoricamente è possibile installare axolotl con l'argomento flash-attn dopo aver installato flash attention in [questo modo](#my-flashattention) (i feedback sono ben accetti). Per quanto riguarda l'argomento deepspeed nella guida ufficiale dello sviluppatore non viene inserito ma farei dei test abilitandolo visto che per deepspeed ci sono stati diversi contributi per farlo funzionare su AMD, tentar non nuoce. Nel peggiore dei casi eseguire l'ultimo comando senza i due argomenti:
-
-```
-git clone https://github.com/axolotl-ai-cloud/axolotl \
-&& cd axolotl \
-&& pip install packaging ninja \
-&& pip install --no-build-isolation -e .[deepspeed]
-```
-
-Fatto ciò installiamo Bitsandbytes in [questo modo](#my-bitsandbytes) e flash-attention in [questo modo](#my-flashattention) per farlo funzionare su schede AMD.
+TODO
 
 ### <a id="my-lightning">lightning</a>
 
-**Non testato su ROCm 7.0**
-
-**Presuppone che tu abbia seguito**:
-
-* [Creazione dell'ambiente tramite distrobox](#my-creazione-dell-ambiente-tramite-distrobox)
-
-* [Setup di pytorch nel container](#my-setup-pytorch-nel-container)
-
-```
-# Da eseguire in ordine uno alla volta
-
-# Ovviamente entriamo nel container rocm
-distrobox enter rocm
-
-# E attiviamo l'ambiente virtuale py312
-conda activate py312
-
-# Infine installiamo il pacchetto
-python -m pip install lightning
-```
+TODO
 
 ### <a id="my-torchtune">torchtune</a>
 
-**Non testato su ROCm 7.0**
-
-**Presuppone che tu abbia seguito**:
-
-* [Creazione dell'ambiente tramite distrobox](#my-creazione-dell-ambiente-tramite-distrobox)
-
-* [Setup di pytorch nel container](#my-setup-pytorch-nel-container)
-
-```
-# Da eseguire in ordine uno alla volta
-
-# Ovviamente entriamo nel container rocm
-distrobox enter rocm
-
-# E attiviamo l'ambiente virtuale py312
-conda activate py312
-
-# Infine installiamo il pacchetto
-pip install --pre torchao torchtune --index-url https://download.pytorch.org/whl/nightly/rocm6.4
-```
+TODO
 
 ### <a id="my-unsloth">Unsloth</a>
 
-Work in progress:
-<https://github.com/unslothai/unsloth/pull/2520>
+TODO
 
 ### <a id="my-link-utili">Link utili</a>
 
