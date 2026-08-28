@@ -378,7 +378,7 @@ Adesso bisogna compilarlo, nello specifico (potrebbero apparire scritte di avvis
 ```
 HIPCXX="$(hipconfig -l)/clang" HIP_PATH="$(hipconfig -R)" \
   cmake -S . -B build -DGGML_HIP=ON -DGPU_TARGETS=gfx1030 -DCMAKE_BUILD_TYPE=Release \
-  && cmake --build build --config Release -- -j$(nproc)
+  && cmake --build build --config Release -- -j12
 ```
 
 * Se si utilizza una 7000/rdna3
@@ -386,7 +386,7 @@ HIPCXX="$(hipconfig -l)/clang" HIP_PATH="$(hipconfig -R)" \
 ```
 HIPCXX="$(hipconfig -l)/clang" HIP_PATH="$(hipconfig -R)" \
   cmake -S . -B build -DGGML_HIP=ON -DGGML_HIP_ROCWMMA_FATTN=ON -DGPU_TARGETS=gfx1100 -DCMAKE_BUILD_TYPE=Release \
-  && cmake --build build --config Release -- -j$(nproc)
+  && cmake --build build --config Release -- -j12
 ```
 
 * Se si utilizza una 9070
@@ -394,7 +394,7 @@ HIPCXX="$(hipconfig -l)/clang" HIP_PATH="$(hipconfig -R)" \
 ```
 HIPCXX="$(hipconfig -l)/clang" HIP_PATH="$(hipconfig -R)" \
   cmake -S . -B build -DGGML_HIP=ON -DGGML_HIP_ROCWMMA_FATTN=ON -DGPU_TARGETS=gfx1201 -DGGML_HIP_FORCE_ROCWMMA_FATTN_GFX12=ON -DCMAKE_BUILD_TYPE=Release \
-  && cmake --build build --config Release -- -j$(nproc)
+  && cmake --build build --config Release -- -j12
 ```
 
 * Se si utilizza una 9060
@@ -402,7 +402,7 @@ HIPCXX="$(hipconfig -l)/clang" HIP_PATH="$(hipconfig -R)" \
 ```
 HIPCXX="$(hipconfig -l)/clang" HIP_PATH="$(hipconfig -R)" \
   cmake -S . -B build -DGGML_HIP=ON -DGGML_HIP_ROCWMMA_FATTN=ON -DGPU_TARGETS=gfx1200 -DGGML_HIP_FORCE_ROCWMMA_FATTN_GFX12=ON -DCMAKE_BUILD_TYPE=Release \
-  && cmake --build build --config Release -- -j$(nproc)
+  && cmake --build build --config Release -- -j12
 ```
 
 Per aggiornare llama.cpp eseguire i seguenti comandi con un terminale aperto nella cartella llama.cpp:
@@ -438,25 +438,25 @@ Adesso bisogna compilarlo, nello specifico (potrebbero apparire scritte di avvis
 * Se si utilizza una 6000/rdna2:
 
 ```
-make LLAMA_HIPBLAS=1 GPU_TARGETS=gfx1030 -j$(nproc)
+make LLAMA_HIPBLAS=1 GPU_TARGETS=gfx1030 -j12
 ```
 
 * Se si utilizza una 7000/rdna3:
 
 ```
-make LLAMA_HIPBLAS=1 GPU_TARGETS=gfx1100 -j$(nproc)
+make LLAMA_HIPBLAS=1 GPU_TARGETS=gfx1100 -j12
 ```
 
 * Se si utilizza una 9070:
 
 ```
-make LLAMA_HIPBLAS=1 GGML_HIP_ROCWMMA_FATTN=1 GPU_TARGETS=gfx1201 -j$(nproc)
+make LLAMA_HIPBLAS=1 GPU_TARGETS=gfx1201 -j12
 ```
 
 * Se si utilizza una 9060:
 
 ```
-make LLAMA_HIPBLAS=1 GGML_HIP_ROCWMMA_FATTN=1 GPU_TARGETS=gfx1200-j$(nproc)
+make LLAMA_HIPBLAS=1 GPU_TARGETS=gfx1200 -j12
 ```
 
 Installiamo alcuni pacchetti (in caso di aggiornamento non è necessario ripetere questo passaggio ma solo quelli precedenti):
