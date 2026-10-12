@@ -601,12 +601,10 @@ E ripetere i comandi riguardo l'installazione.
 
 * La versione di pytorch installata deve coincidere con la versione di ROCm installata.
 
-Procediamo con la clonazione della repository ma da un ramo specifico dove è abilitato il supporto alle gpu AMD, sulla carta solo alcune schede sono supportate (gfx90a e gfx1100) ma un tentativo anche con gfx1030 lo consiglio caldamente. Una guida ufficiale è presente a [questo link](https://huggingface.co/docs/bitsandbytes/main/en/installation#multi-backend) direttamente sul sito di Hugging Face ma la modificherò leggermente per essere più chiara. I comandi sono i seguenti:
+Procediamo con la clonazione della repository, sulla carta solo alcune schede sono supportate ma un tentativo anche con gfx1030 lo consiglio caldamente. Una guida ufficiale è presente a [questo link](https://huggingface.co/docs/bitsandbytes/main/en/installation) direttamente sul sito di Hugging Face ma la modificherò leggermente per essere più chiara. I comandi sono i seguenti:
 
 ```
-git clone --recurse https://github.com/ROCm/bitsandbytes.git \
-&& cd bitsandbytes \
-&& git checkout rocm_enabled
+git clone https://github.com/bitsandbytes-foundation/bitsandbytes.git && cd bitsandbytes/
 ```
 
 Entriamo nel container rocm e attiviamo l'ambiente virtuale creato prima con pytorch installato:
